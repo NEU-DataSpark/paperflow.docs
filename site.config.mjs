@@ -17,6 +17,8 @@ export const USE_CASE_DRIVER_URL = "https://github.com/NEU-DataSpark/paperflow/b
 export const SKILLS_URL = "https://github.com/NEU-DataSpark/paperflow/tree/main/skills/paperflow"
 // The example study that Paperflow validates in its tests.
 export const DEMO_REPO_URL = "https://github.com/NEU-DataSpark/paperflow-demo"
+// Paperflow Viewer: the image that `paperflow viewer` runs, and its source.
+export const VIEWER_REPO_URL = "https://github.com/NEU-DataSpark/paperflow-viewer"
 export const DOCS_REPO_URL = "https://github.com/NEU-DataSpark/paperflow.docs"
 
 // The npm package name decided in D20. The `@neu-dataspark` scope was not registered when the decision was logged (2026-12-20),
