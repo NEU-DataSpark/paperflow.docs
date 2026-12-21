@@ -2,7 +2,7 @@
 title: "Reviewing a study"
 description: "How a reviewer or collaborator reads a Paperflow study and follows a claim back through products, data, rules, hypotheses and sources."
 sidebar:
-  order: 5
+  order: 6
 ---
 
 import { USE_CASE_READER_URL } from "../../../../site.config.mjs"
@@ -16,9 +16,9 @@ paperflow status
 paperflow readme --out-dir overview
 ```
 
-`status` shows the recorded verdicts, the stale products and the objects that need attention: stale, orphaned, unused, unverified, link-only, without a verdict, with partial evidence or with a rule frozen late. `readme` writes `README.md`, a study overview with tables of hypotheses, datasets, products, rules, sources and report sections, and `graph.mmd`, the complete relationship graph.
+`status` shows the recorded verdicts, the stale products and the objects that need attention: stale, orphaned, unused, unverified, link-only, without a verdict, with partial evidence or with a rule frozen late. `readme` writes `README.md`, a study overview with tables of hypotheses, questions, datasets, products, rules, sources and report sections, and `graph.mmd`, the complete relationship graph.
 
-Paperflow Viewer draws the main lineage from left to right: sources, hypotheses, data, products and the result. Hypotheses are coloured by their recorded verdict, and hovering a node lights up everything it depends on and everything that depends on it. The viewer draws this from the records and keeps nothing in the study. Run it with `paperflow viewer` (see [Viewing a study in a browser](/guide/viewer/)). `paperflow graph --format svg` draws the same kind of diagram on request.
+Paperflow Viewer draws the main lineage from left to right: sources, hypotheses, the questions each hypothesis is split into, data, products and the result. Hypotheses are coloured by their recorded verdict, and hovering a node lights up everything it depends on and everything that depends on it. The viewer draws this from the records and keeps nothing in the study. Run it with `paperflow viewer` (see [Viewing a study in a browser](/guide/viewer/)). `paperflow graph --format svg` draws the same kind of diagram on request.
 
 ## Follow a number back to its evidence
 
@@ -26,7 +26,7 @@ Paperflow Viewer draws the main lineage from left to right: sources, hypotheses,
 paperflow trace "P-001#integer@violations"
 ```
 
-A cell reference has the form `P-001#key@column`. The output lists the products, datasets, rules, hypotheses and sources the number relies on, and prints the value read from the data table. Nothing is computed. Give `trace` an object ID instead of a cell to trace a hypothesis or a report section.
+A cell reference has the form `P-001#key@column`. The output lists the products, datasets, questions, rules, hypotheses and sources the number relies on, and prints the value read from the data table. Nothing is computed. Give `trace` an object ID instead of a cell to trace a hypothesis or a report section.
 
 ## Ask what a change would touch
 

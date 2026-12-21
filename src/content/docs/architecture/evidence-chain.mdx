@@ -8,8 +8,9 @@ sidebar:
 A study is built so that a reader can start at a number in the report and walk back to where it came from. Each step is a recorded reference or a recorded hash, and Paperflow checks both.
 
 ```text
-sources  ->  hypotheses  ->  datasets  ->  products  ->  report sections
- (basis)    (data_needs)     (inputs)      (uses)
+sources  ->  hypotheses  ->  questions  ->  datasets  ->  products  ->  report sections
+ (basis)    (decision_rule     (data_needs)   (inputs)      (uses)
+             .questions)
 ```
 
 ## From a report back to a source
@@ -17,13 +18,15 @@ sources  ->  hypotheses  ->  datasets  ->  products  ->  report sections
 - **Report text** contains no bare numbers. A number is written as a cell reference, `{{cell:P-001#key@column}}`, and a claim as `{{cite:S-001}}`. Bare Arabic digits in prose are reported as `E-NUMBER`.
 - **A product** declares its input datasets and rules, and records the hash of each input at the time it was built. It also records its honest `limits`, which are required when a report section uses it.
 - **A dataset** has a manifest with a SHA-256 for every file and a directory hash. A changed file is `E-HASH-DATA`.
+- **A question** belongs to one hypothesis and names the datasets it needs (`data_needs`). A product names the questions it answers (`answers`), so a product that combines the results of several questions is visible as such. Several datasets may be `derived_from` the same raw dataset, so two questions studied separately can still rest on the same recordings.
 - **A hypothesis** names the sources it is based on, with a role and, where possible, a verbatim quote that is checked against the stored text of the source (`E-QUOTE`).
 - **A source** may have a stored copy with hashes. Without one it is link-only, its quotes cannot be checked, and it cannot be marked verified.
 
 ## Freezing the decision rule
 
-A hypothesis carries a decision rule: tests on named products, and the conditions under which the hypothesis counts as supported or refuted. The rule is frozen before the data exists.
+A hypothesis carries a decision rule: the list of its questions, and tests on named products, each test belonging to one question, and the conditions under which the hypothesis counts as supported or refuted. The rule is frozen before the data exists.
 
+- Freezing the rule freezes the split: the list of questions is part of the hashed content, so adding, dropping or replacing a question after the freeze needs a `version` bump and a `changes` entry like any other change.
 - `paperflow freeze H-001 --by llm` writes a SHA-256 of the rule content, canonicalised with RFC 8785 (JCS), excluding the hash itself and the actor.
 - The validator recomputes the hash. A difference with no `version` bump and no `changes` entry is `E-RULE-FROZEN`.
 - A rule frozen after the data was collected is not an error, but it is reported as `W-RULE-LATE` and should be stated in the verdict reasons. Do not backdate `frozen_at`.
@@ -47,4 +50,4 @@ Stale products are reported as `W-STALE` and listed by `status`. Parameters and 
 
 ## The overview diagram is a product
 
-`paperflow graph --format svg` draws the study from left to right: sources, hypotheses, data, products and the result. The diagram is not a product of the study and nothing in the study depends on it: it is drawn from the records on request, and a viewer draws its own. With `--out <file>`, `paperflow graph --check` regenerates it and compares it byte by byte, for a study that chooses to keep the file.
+`paperflow graph --format svg` draws the study from left to right: sources, hypotheses, questions, data, products and the result. The diagram is not a product of the study and nothing in the study depends on it: it is drawn from the records on request, and a viewer draws its own. With `--out <file>`, `paperflow graph --check` regenerates it and compares it byte by byte, for a study that chooses to keep the file.

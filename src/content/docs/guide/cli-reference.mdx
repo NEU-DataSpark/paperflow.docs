@@ -2,7 +2,7 @@
 title: "CLI reference"
 description: "Every paperflow command, the --json output shape and the exit codes."
 sidebar:
-  order: 7
+  order: 8
 ---
 
 import { DESIGN_DOCS_URL } from "../../../../site.config.mjs"
@@ -29,7 +29,7 @@ Every command supports `--json`. Output is deterministic: objects are sorted by 
 | Command | What it does |
 | --- | --- |
 | `init [study-dir]` | Create the folder skeleton of a study. Options: `--name`, `--title`, `--language`, `--purpose` |
-| `new <kind> [study-dir]` | Allocate an ID and write a template. `kind` is `source`, `hypothesis`, `dataset`, `rule`, `product` or `section`. Options: `--title`, `--type`, `--url`, `--name`, `--kind`, `--by` |
+| `new <kind> [study-dir]` | Allocate an ID and write a template. `kind` is `source`, `hypothesis`, `question`, `dataset`, `rule`, `product` or `section`. Options: `--title`, `--hypothesis` (the hypothesis a question belongs to; required for a question), `--question` (the question in full, default the title), `--approach` (how a question will be studied), `--type`, `--url`, `--name`, `--kind`, `--by` |
 | `link <from> <to> [study-dir]` | Add a reference from the first object to the second |
 | `unlink <from> <to> [study-dir]` | Remove a reference |
 | `retire <id> [study-dir]` | Mark an object retired. Its ID is never reused. `--superseded-by` names the replacement |
@@ -39,13 +39,27 @@ Every command supports `--json`. Output is deterministic: objects are sorted by 
 
 `new`, `link`, `unlink`, `retire` and `freeze` edit only the field they own and keep comments and layout. `manifest` and `seal` only read files and fill in hash fields; they produce no content.
 
+A reference is written in the object that owns it, so `link` takes the owner first. The pairs that exist:
+
+| `link <from> <to>` | Writes |
+| --- | --- |
+| `Q-001 D-001` | the question's `data_needs` |
+| `Q-001 H-001` | the question's `hypothesis` (moves it to another hypothesis) |
+| `H-001 Q-001` | `decision_rule.questions` of the hypothesis. The decision rule must exist first |
+| `D-002 D-001` | `derived_from` of the dataset: D-002 is derived from D-001 |
+| `P-001 Q-001` | the product's `answers` |
+| `P-001 D-001`, `P-001 H-001`, `P-001 <rule>` | the product's `inputs`, `tests` and `rules` |
+| `H-001 P-001`, `H-001 S-001 --role ...`, `H-001 R-1` | the hypothesis's `expects`, `basis` and `report_slot` |
+
+A dataset does not name the hypothesis it serves any more (`link D-001 H-001` is refused): a question sits between them.
+
 ### Check
 
 | Command | What it does |
 | --- | --- |
 | `validate [study-dir]` | Check a study and report issues. Writes `.paperflow/registry.json` unless `--no-registry` is given |
 | `verify [study-dir]` | Check every recorded hash: manifests, source copies and product outputs. `--offline` checks only the hashes recorded in git |
-| `status [study-dir]` | Show recorded verdicts, stale products and the objects that need attention. Exits `1` when `validate` would |
+| `status [study-dir]` | Show recorded verdicts, the stage of each hypothesis (`questions`, `rule`, `data`, `products`, `verdict`, `report` or `done`) with the Skill that handles it, stale products and the objects that need attention. Exits `1` when `validate` would |
 
 ### Look things up
 

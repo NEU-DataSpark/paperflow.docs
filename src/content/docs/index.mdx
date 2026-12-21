@@ -32,21 +32,23 @@ A study is a set of small files. Each kind of object has a fixed place and a num
 | --- | --- | --- |
 | Source | `S-` | What material is this based on? |
 | Hypothesis | `H-` | What do we claim, and what would make it hold? |
+| Question | `Q-` | Which separate studies does the claim need, and how is each one done? |
 | Dataset | `D-` | Where does the data come from, and what is it? |
 | Product | `P-` | What did the data and the rules produce? |
 | Report section | `R-` | What does the reader see? |
 
-Work runs from hypothesis to data to products to report. Design runs the other way: start from what the report needs. See [Study structure](/guide/study-structure/) for the full layout.
+Work runs from hypothesis to questions to data to products to report. Design runs the other way: start from what the report needs. See [Study structure](/guide/study-structure/) for the full layout.
 
-### Seven principles
+### Eight principles
 
 1. **A hypothesis drives everything.** Data is collected to test a hypothesis, products are computed to test it, and the report is written to answer it.
-2. **The decision rule comes before the data.** A hypothesis's rule is frozen before the results are seen, and the freeze records a hash. Any later change leaves a version and a change record.
-3. **Refer by ID, not by path.** Folders can be reorganised without breaking a reference.
-4. **Upstream is immutable, downstream is rebuildable.** Raw data is read-only. Products and the report can be regenerated from upstream data and rules.
-5. **A number carries its limits.** A product without stated `limits` cannot go into a report.
-6. **A number in the report is a reference, not typed text.** A number in prose is written as a reference to a product cell, such as `{{cell:P-003#key@column}}`, and cannot appear from nowhere.
-7. **What was not done is stated.** A hypothesis with no evidence shows as untested, and a failed or partial product is labelled as such.
+2. **A hypothesis is split into questions, with the people involved.** What a claim needs in order to be tested is a decision, so it is recorded as visible objects between the hypothesis and the data. See [Splitting a hypothesis into questions](/guide/questions/).
+3. **The decision rule comes before the data.** A hypothesis's rule, which lists its questions and has tests on each, is frozen before the results are seen, and the freeze records a hash. Any later change leaves a version and a change record.
+4. **Refer by ID, not by path.** Folders can be reorganised without breaking a reference.
+5. **Upstream is immutable, downstream is rebuildable.** Raw data is read-only. Products and the report can be regenerated from upstream data and rules.
+6. **A number carries its limits.** A product without stated `limits` cannot go into a report.
+7. **A number in the report is a reference, not typed text.** A number in prose is written as a reference to a product cell, such as `{{cell:P-003#key@column}}`, and cannot appear from nowhere.
+8. **What was not done is stated.** A hypothesis with no evidence shows as untested, and a failed or partial product is labelled as such.
 
 ### The tool guards structure and makes no judgment
 
@@ -67,7 +69,7 @@ The LLM and the tool each have their part. The LLM does the research, and Paperf
 ## How to use it
 
 1. **Get the CLI.** It needs Node {NODE_MIN_VERSION} or later. {PACKAGE_PUBLISHED ? <>Run it with <code>npx {PACKAGE_NAME}</code>.</> : <>The package <code>{PACKAGE_NAME}</code> is not published on npm yet, so build it from source. <a href="/guide/getting-started/">Getting started</a> has the steps.</>}
-2. **Let the LLM work from the Skills.** The Skills in the <a href={REPO_URL}>product repository</a> guide an LLM along the research chain: register a source, draft and freeze a hypothesis, design a product, write a report section, judge a hypothesis, read the status, and migrate an existing project. See [Skills](/guide/skills/).
+2. **Let the LLM work from the Skills.** The Skills in the <a href={REPO_URL}>product repository</a> guide an LLM along the research chain: register a source, draft a hypothesis, split it into questions, freeze its rule, design a product, write a report section, judge a hypothesis, read the status, and migrate an existing project. See [Skills](/guide/skills/).
 3. **Validate after every change.** Run `paperflow validate --json`, fix every error until the exit code is `0`, then go through the warnings. Do not make an issue disappear by loosening the truth: do not invent a quote, do not mark a source verified to silence a warning, and do not change a frozen rule without bumping its version.
 
 ```sh
@@ -87,7 +89,7 @@ paperflow trace "P-001#key@column"  # where a number comes from
 
 ## A worked example
 
-<a href={DEMO_REPO_URL}><code>paperflow-demo</code></a> is a small simulated study. It tests whether addition is associative in the integers, finite decimals, complex numbers and real numbers, with a 64-bit floating-point control to show that the check can find a counterexample. It holds five hypotheses, five datasets, one rule, two products and one report section, which together show the whole record chain from hypothesis to data to product to report. The mathematical answers are already known; the point is the structure. It is also the validation target for the CLI tests.
+<a href={DEMO_REPO_URL}><code>paperflow-demo</code></a> is a small simulated study. It tests whether addition is associative in the integers, finite decimals, complex numbers and real numbers, with a 64-bit floating-point control to show that the check can find a counterexample. It holds five hypotheses, six questions, six datasets, two rules, two products and one report section, which together show the whole record chain from hypothesis to question to data to product to report. The control hypothesis is split into two questions, how often the two addition orders differ and how large the differences are, studied separately on the same triples and put side by side in one product. The mathematical answers are already known; the point is the structure. It is also the validation target for the CLI tests.
 
 ## Status
 

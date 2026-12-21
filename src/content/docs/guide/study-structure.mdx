@@ -13,6 +13,7 @@ The root of a study holds `STUDY.yaml`. `paperflow init` creates the skeleton, a
 STUDY.yaml                       name, title, schema_version, language, purpose
 sources/S-001/source.yaml        a reference; an optional stored copy sits next to it
 hypotheses/H-001.yaml            a hypothesis, its decision rule, its verdict
+questions/Q-001.yaml             one question a hypothesis is split into, and the data it needs
 data/D-001/dataset.yaml          a dataset: method.md, runs.csv, manifest.json, raw/, derived/
 rules/<name>.yaml                a versioned set of definitions (how things are counted or compared)
 products/products.yaml           declared lineage of every product
@@ -22,7 +23,7 @@ presentation/text.md             report prose, one `## r-1` heading per section
 .paperflow/registry.json         cache written by `validate`; ignored by git
 ```
 
-IDs are `S-001`, `H-001`, `D-001` and `P-001` (three or more digits). Report sections are `R-1`, `R-2` and so on, and rules are addressed by name. An ID is never reused: retire an object instead of deleting it.
+IDs are `S-001`, `H-001`, `Q-001`, `D-001` and `P-001` (three or more digits). Report sections are `R-1`, `R-2` and so on, and rules are addressed by name. An ID is never reused: retire an object instead of deleting it.
 
 ## Objects
 
@@ -30,18 +31,20 @@ IDs are `S-001`, `H-001`, `D-001` and `P-001` (three or more digits). Report sec
 | --- | --- |
 | Source | A reference: paper, web page, dataset, document or standard. It may have a stored copy, which makes its quotes checkable. Without a copy it is link-only. |
 | Hypothesis | A statement, a prediction, the sources it is based on, and a decision rule that is frozen before the data exists. It later carries a verdict. |
-| Dataset | Collected or derived data. A manifest lists every file under `raw/` and `derived/` with its SHA-256 and a directory hash. |
+| Question | One thing a hypothesis needs studied, phrased as a question, with its own approach and its own data. A hypothesis is split into one or more questions, together with the people involved; see [Splitting a hypothesis into questions](/guide/questions/). |
+| Dataset | Collected or derived data. It may be derived from another dataset, so several questions can share the same raw material. A manifest lists every file under `raw/` and `derived/` with its SHA-256 and a directory hash. |
 | Rule | A versioned set of plain-language definitions and parameters, for example how two numbers are compared. |
-| Product | A table, statistic, chart, matrix or text built from datasets and rules. It declares its lineage and its honest limits. |
+| Product | A table, statistic, chart, matrix or text built from datasets and rules. It answers one or more questions, and may combine their results. It declares its lineage and its honest limits. |
 | Report section | Prose in which every number is a reference to a product cell and every claim a reference to a source. |
 
 ## How objects refer to each other
 
 References are written on one side only, and the CLI treats both ends as one relation.
 
-- A hypothesis points to its sources (`basis`), the datasets it needs (`data_needs`), the products it expects (`expects`) and its report slot.
-- A dataset points to the hypotheses it serves, the sources its method cites and the rules it derives with.
-- A product points to its input datasets, its rules and the hypotheses it tests.
+- A hypothesis points to its sources (`basis`), the products it expects (`expects`), its report slot and, inside its decision rule, the questions it is split into (`decision_rule.questions`).
+- A question points to the hypothesis it belongs to (`hypothesis`) and the datasets it needs (`data_needs`).
+- A dataset points to the datasets it is derived from (`derived_from`), the sources its method cites and the rules it derives with.
+- A product points to its input datasets, its rules, the questions it answers (`answers`) and the hypotheses it tests.
 - A report section points to the hypotheses it answers and the products it uses.
 
 Use `paperflow link` and `paperflow unlink` to change a reference. They edit only the field that owns the reference and keep comments and layout. The CLI reports dangling references and edges that the structure does not allow.

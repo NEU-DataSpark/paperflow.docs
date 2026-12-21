@@ -1,0 +1,78 @@
+---
+title: "Splitting a hypothesis into questions"
+description: "Why Paperflow splits a hypothesis into separate questions, how a question sits between the hypothesis and the data, and how the split is frozen with the decision rule."
+sidebar:
+  order: 4
+---
+
+A hypothesis is usually too big to test with one dataset. "Compressing audio before speech recognition pays off" is really at least two claims: compression costs time, and compression costs accuracy. Each can be studied on its own, with its own method and its own data, and the two results are then read together.
+
+Paperflow records that split as a visible object, the **question**. A question sits between a hypothesis and the data it needs.
+
+## Why the split is an object
+
+What experiments a hypothesis needs is something to settle with the people involved, not something an LLM should decide alone. For that discussion to work, the split has to be easy to see. A question therefore has its own file, its own ID (`Q-001`), its own approach, and a place in every view: the README tables, the diagram, the lineage of a number.
+
+A question is not a section of the hypothesis. Keeping it separate gives three things:
+
+- **The split can be discussed.** The LLM proposes a split, the person changes it, and the result is a list of `questions/Q-*.yaml` files that anyone can read.
+- **The split is frozen with the rule.** The decision rule of a hypothesis lists its questions, and every test in the rule belongs to one of them. Freezing the rule freezes the split, so questions cannot be added or dropped after the results are seen without a new rule `version` and a `changes` entry.
+- **The split shows in the products.** A product names the questions it answers. A product that combines the results of two questions says so, and the report can point at it.
+
+## The chain
+
+```text
+source -> hypothesis -> question (1..n) -> dataset -> product -> report section
+                                            ^   |        ^
+                                            +---+        |
+                                       derived_from   answers
+```
+
+- A question belongs to one hypothesis and names the datasets it needs (`data_needs`).
+- A dataset may be derived from another dataset (`derived_from`). Two questions that rest on the same recordings give two datasets that both derive from the same raw dataset, each with its own method.
+- A product names the questions it answers (`answers`). One product may answer several questions.
+
+## An example
+
+Take the hypothesis that compressing audio before speech recognition pays off.
+
+| Question | Approach | Dataset |
+| --- | --- | --- |
+| `Q-001` How much time does compression add? | Time the compression and the joining of segments, and relate it to the audio length | `D-002`, derived from the raw recordings in `D-001` |
+| `Q-002` How much accuracy does compression cost? | Compare the error rate of recognition on compressed and uncompressed audio | `D-003`, derived from `D-001` |
+
+One product, `P-001`, puts the time ratio and the error-rate change side by side and answers both questions. The decision rule lists `Q-001` and `Q-002`, and each test names the question it belongs to.
+
+The demo study has the same shape on a small scale. Its control hypothesis, "64-bit floating-point addition fails exact associativity, but only at rounding level", is split into two questions: how often the two addition orders differ (`Q-005`), and how large the differences are (`Q-006`). They are studied separately: `D-005` holds the comparison of the orders, and `D-006` is derived from it and measures the size of the differences. One product, `P-002`, shows both results in one table, and the decision rule has tests on both questions.
+
+## Working with questions
+
+Create a question under a hypothesis. The hypothesis is required:
+
+```sh
+paperflow new question --hypothesis H-001 --question "How much time does compression add?" --approach "Time the compression and relate it to the audio length"
+```
+
+Link the question to the dataset it needs, derive one dataset from another, and say which questions a product answers:
+
+```sh
+paperflow link Q-001 D-001
+paperflow link D-002 D-001
+paperflow link P-001 Q-001
+```
+
+List the question in the decision rule once the rule exists. A rule has to be written first, because `link` refuses to create a partial one:
+
+```sh
+paperflow link H-001 Q-001
+```
+
+The `status` command shows the stage of each hypothesis. A hypothesis that is not split yet is at the `questions` stage, and the Skill that handles it is `draft-questions`. See [Skills](/guide/skills/).
+
+## What the checks say
+
+`paperflow validate` reports a hypothesis with no question (`W-NO-QUESTION`), a question with no dataset (`W-Q-NO-DATA`), a question no product answers (`W-Q-NO-PRODUCT`), a question with no test in the rule (`W-Q-NO-TEST`), and a decision rule whose list of questions differs from the active questions of the hypothesis (`E-RULE-TEST`). A dataset derived from itself is `E-DERIVE-CYCLE`. The [issue codes](/guide/issue-codes/) page has the details.
+
+## Changing the split later
+
+Retiring a question or adding one after the rule is frozen is allowed, and it leaves a record. Bump the `version` of the rule, add a `changes` entry that says why, and freeze again. The change record shows a reader that the split moved and why.

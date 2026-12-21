@@ -39,7 +39,7 @@ The build writes `dist/cli.mjs`. In the rest of this guide `paperflow` stands fo
 paperflow init my-study --name my-study --title "My study" --purpose "One sentence on what the study is for"
 ```
 
-`init` creates `STUDY.yaml`, an empty `products/products.yaml`, the two files in `presentation/`, empty `sources/`, `hypotheses/`, `data/` and `rules/` folders, and a `.gitignore` that contains `.paperflow/`. Running it in a folder that already holds a study is an error.
+`init` creates `STUDY.yaml`, an empty `products/products.yaml`, the two files in `presentation/`, empty `sources/`, `hypotheses/`, `data/` and `rules/` folders (`questions/` is created by the first `paperflow new question`), and a `.gitignore` that contains `.paperflow/`. Running it in a folder that already holds a study is an error.
 
 ## Add an object and check
 
@@ -50,6 +50,17 @@ cd my-study
 paperflow new hypothesis --title "Addition is associative in the integers"
 paperflow validate
 ```
+
+A hypothesis is split into questions before its rule is frozen. A question belongs to one hypothesis and links the data it needs:
+
+```sh
+paperflow new question --hypothesis H-001 --title "Integer counterexample search" \
+  --question "Among random integer triples, does any triple give different results in the two addition orders?" \
+  --approach "Draw random triples and compare the two orders with exact arithmetic"
+paperflow link Q-001 D-001
+```
+
+See [Splitting a hypothesis into questions](/guide/questions/).
 
 `validate` prints every issue and exits with `0` when there is no error. Warnings do not change the exit code, but each one should be fixed or deliberately accepted. Add `--json` when a script or an LLM reads the result. [Issue codes](/guide/issue-codes/) explains every code.
 

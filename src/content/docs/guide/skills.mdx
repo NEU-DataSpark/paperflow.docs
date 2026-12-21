@@ -2,7 +2,7 @@
 title: "Skills"
 description: "The Paperflow Skills guide an LLM through the research chain with the CLI, one sub-Skill per step, with the validation loop at the centre."
 sidebar:
-  order: 4
+  order: 5
 ---
 
 import { SKILLS_URL, USE_CASE_DRIVER_URL } from "../../../../site.config.mjs"
@@ -11,6 +11,8 @@ Every step of the research chain is iterated by an LLM: the data comes from code
 
 The Skills live in the <a href={SKILLS_URL}>`skills/paperflow/` folder</a> of the product repository. One parent Skill routes, and each sub-Skill sits in a nested folder with its own `SKILL.md`. Skills and the CLI are released together, so a Skill never names a CLI version; when a command or an option is missing, the LLM runs `paperflow --help` and adapts.
 
+The split of a hypothesis into questions is a decision the person owns: the LLM proposes it, shows it in plain words and records it only once the person agrees. See [Splitting a hypothesis into questions](/guide/questions/).
+
 The person who moves a study forward with an LLM is the Driver. <a href={USE_CASE_DRIVER_URL}>Use case UC-2</a> in the product repository follows a Driver from a question to recorded verdicts with the real commands.
 
 ## The order of work
@@ -18,10 +20,11 @@ The person who moves a study forward with an LLM is the Driver. <a href={USE_CAS
 | Step | Skill | What it covers |
 | --- | --- | --- |
 | 1 | `register-source` | Register a reference: stored copy, hashes, verbatim quotes, the `verified` record |
-| 2 | `draft-hypothesis` | Draft a hypothesis and its decision rule, link its basis, data and products, and freeze the rule before the data exists |
-| 3 | `design-product` | Datasets and manifests, rules, product lineage, columns, limits, and the envelope after the build |
-| 4 | `write-section` | Report text where every number is `{{cell:...}}` and every claim is `{{cite:...}}` |
-| 5 | `judge-hypothesis` | Read the frozen rule against the product values and record the verdict |
+| 2 | `draft-hypothesis` | Draft a hypothesis and its decision rule, link its basis and expected products, and freeze the rule before the data exists |
+| 3 | `draft-questions` | Split a hypothesis into questions together with the person, record each question's approach and data, and plan which product answers it. The split is frozen with the rule |
+| 4 | `design-product` | Datasets and manifests, rules, product lineage, columns, limits, and the envelope after the build |
+| 5 | `write-section` | Report text where every number is `{{cell:...}}` and every claim is `{{cite:...}}` |
+| 6 | `judge-hypothesis` | Read the frozen rule against the product values and record the verdict |
 | Any time | `read-status` | `status`, `ls`, `get`, `refs`, `used-by`, `trace`, `impact`, `readme`, `graph`, `verify`, `viewer` |
 | Any time | `migrate` | Bring an existing project into the structure without backdating or inventing anything |
 
