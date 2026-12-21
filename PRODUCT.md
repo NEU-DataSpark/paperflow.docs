@@ -45,7 +45,7 @@ Name: Paperflow (docs repository: `Paperflow.Docs`, registered as "Paperflow Doc
 
 ## Evidence on Hand
 
-- `repos/paperflow/docs/README.md` and `docs/use-cases/` (UC-1 Reader, UC-2 Driver): the product design, with expectation checks. The earlier decision log and spec copy were removed from the product repository on 2026-12-20.
+- `repos/paperflow/docs/README.md` and `docs/use-cases/` (UC-1 Reader, UC-2 Driver, UC-3 Author): the product design, with expectation checks. The earlier decision log and spec copy were removed from the product repository on 2026-12-20.
 - `repos/paperflow/skills/paperflow/`: the Skills and `references/issues.md`.
 - `repos/paperflow-demo/`: example study (associativity of addition) with expected validation results.
 - Structural reference: `pinshuo-mono/repos/Pinshuo.Docs` and its `PRODUCT.md`.

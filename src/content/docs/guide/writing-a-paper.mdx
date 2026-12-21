@@ -1,0 +1,71 @@
+---
+title: "Writing a paper"
+description: "How Paperflow turns one or more studies into a paper whose numbers and claims lead back to the records: scope, materials, outline, snapshots, review comments and the export index."
+sidebar:
+  order: 7
+---
+
+import { DEMO_REPO_URL, USE_CASE_AUTHOR_URL, SKILLS_URL } from "../../../../site.config.mjs"
+
+A paper is a separate flow, not a stage of a study. It starts after one or more studies have been presented, reads them, and never writes to them. A study does not know which papers rely on it.
+
+Paperflow records and checks the metadata and the links of a paper. **It never typesets.** Layout, fonts, citation style and the output format belong to a typesetting tool of your choice. That tool gets what it needs from an export index that only points to content and files.
+
+The person who writes the paper is the Author, usually working with an LLM that follows the `write-paper` and `revise-paper` Skills. <a href={USE_CASE_AUTHOR_URL}>Use case UC-3</a> in the product repository describes the flow with the real commands and its expectation checks.
+
+## What a paper is
+
+A paper is a folder with a `PAPER.yaml`, next to the studies it draws on:
+
+```text
+PAPER.yaml                 name, title, language, venue, studies: { alias: relative path }
+scope.yaml                 the main claim; selected hypotheses with a role; excluded ones with a reason
+materials.yaml             a role for every object the paper may use
+outline.yaml               sections PS-1, PS-2.1 ...; each takes a report section or has its own text
+text.md                    the paper's own prose, one `## ps-3` heading per section
+reviews/V-001.yaml         one review comment
+snapshots/v1.yaml          hashes of what the paper used, at a version
+```
+
+Every study numbers its objects from `001`, so a reference into a study always carries the alias that `PAPER.yaml` defines: `assoc:H-001`, `assoc:Q-001`, `assoc:R-1`, and a cell as `assoc:P-001#key@column`. A paper may draw on any number of studies, and one study may feed several papers.
+
+## The flow
+
+1. **Scope.** The paper is about hypotheses, whatever their verdict: `supported`, `refuted`, `mixed` or `inconclusive`. Each active hypothesis of a referenced study is either selected (as a `result`, or only as a `limitation`) or excluded with a written reason, so a paper cannot quietly show only the results that worked. A hypothesis with no verdict can only be a limitation. The questions a hypothesis was split into are detail and need not be selected one by one.
+2. **Inventory and sort.** Paperflow follows the references of the selected hypotheses through their questions, rules, datasets, products, sources and report sections, and lists what the paper could use. Each object gets a role in `materials.yaml`: `claim`, `evidence`, `background`, `method`, `limits` or `dropped`. Sorting is repeated as the paper takes shape.
+3. **Outline.** A section either **takes a study's report section as it is** (`from`), which is the default for results, or has **its own text** in `text.md`. A study author may write report sections with a paper in mind, which helps, but any report section can be taken.
+4. **Override when needed.** A section can replace a report section with its own wording for this paper. Overriding is never blocked. Paperflow records the hash of the replaced section, and when that section changes later it warns, so the Author can decide whether to follow it. Numbers in the new text are still cell references.
+5. **Check.** The same rules as in a study apply to the paper's own text: a number is a `{{cell:...}}` reference and a source is a `{{cite:...}}` reference. Beyond that, Paperflow checks that every reference into a study resolves, that no product the paper shows is stale, partial or failed, that every selected result appears in a section, and that every referenced study is itself valid.
+6. **Snapshot.** `paper snapshot` writes `v1`: the hash of every study object and section text the paper used. A later change in a study makes the sections that depend on it show up as stale. A change in an object the paper does not use does not.
+7. **Export.** `paper export` writes an index of locations and hashes. The typesetting tool reads the index and the files it names.
+8. **Review and revise.** Each reviewer comment is a small record with an anonymous label, a one-line gist, links to what it concerns, a disposition and the response. Revising goes back to sorting or writing, and ends with a new snapshot, `v2`.
+
+## The export index
+
+The index is a manifest of locations, not of content. It lists, in a fixed order, the paper, its sections (with the file and anchor of each section's text), the products each section shows with their data files and hashes, the records of the cited sources, and the datasets, rules and verdicts for an appendix. Paths are relative to the paper's folder. Markers in the text are left as they are: the typesetting tool parses them and reads a cell's value from the product's data file or from `paperflow trace`. Output has no timestamps.
+
+`paper export` refuses to run while there are errors, a stale snapshot, a product that is not `ok`, or a review comment still pending.
+
+## Review comments
+
+A comment links to what it concerns, so the reason for a change and the change stay connected. Only the gist and the response are stored, never the full text of a review and never who wrote it. A comment that is no longer `pending` needs a written response, and a declined one needs its reason. The `revise-paper` Skill asks for anything added because of a comment to carry `origin: V-00N`, so a reader can see that it was done after the results and the review were known and treat it as exploratory.
+
+## An example
+
+The <a href={DEMO_REPO_URL}>demo repository</a> has a paper under `papers/associativity/` over its own study. It selects all five hypotheses, takes the study's report section as its Results section, has three sections of its own text, and is checked in CI together with the study.
+
+```bash
+paperflow paper init papers/associativity --study assoc=../.. --claim "..."
+paperflow paper new section papers/associativity --title "Results" --kind results --from assoc:R-1
+paperflow paper validate papers/associativity
+paperflow paper snapshot papers/associativity
+paperflow paper export papers/associativity --out index.json
+```
+
+The commands are listed in the [CLI reference](/guide/cli-reference/), the codes in [Issue codes](/guide/issue-codes/), and the Skills in the <a href={SKILLS_URL}>Skills folder</a> and on the [Skills page](/guide/skills/).
+
+## What Paperflow does not do here
+
+- It does not typeset, and it does not read or judge the formatted paper.
+- It does not write the prose or decide what to claim. The Author does, and the LLM only helps.
+- It does not check whether a sentence is backed by a verdict; numbers are checked, claims are the Author's responsibility.

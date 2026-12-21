@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-import { SKILLS_URL, USE_CASE_DRIVER_URL } from "../../../../site.config.mjs"
+import { SKILLS_URL, USE_CASE_AUTHOR_URL, USE_CASE_DRIVER_URL } from "../../../../site.config.mjs"
 
 Every step of the research chain is iterated by an LLM: the data comes from code an LLM wrote, the intermediate research from an LLM analysing the data with that code, and the report from an LLM assembling it. The Skills guide the LLM to produce objects in the agreed structure, run `paperflow validate --json` in a loop and fix the reported issues until it passes.
 
@@ -14,6 +14,8 @@ The Skills live in the <a href={SKILLS_URL}>`skills/paperflow/` folder</a> of th
 The split of a hypothesis into questions is a decision the person owns: the LLM proposes it, shows it in plain words and records it only once the person agrees. See [Splitting a hypothesis into questions](/guide/questions/).
 
 The person who moves a study forward with an LLM is the Driver. <a href={USE_CASE_DRIVER_URL}>Use case UC-2</a> in the product repository follows a Driver from a question to recorded verdicts with the real commands.
+
+The person who turns finished studies into a paper is the Author. <a href={USE_CASE_AUTHOR_URL}>Use case UC-3</a> follows an Author through the paper flow. It is a separate flow with its own root: see [Writing a paper](/guide/writing-a-paper/).
 
 ## The order of work
 
@@ -25,6 +27,8 @@ The person who moves a study forward with an LLM is the Driver. <a href={USE_CAS
 | 4 | `design-product` | Datasets and manifests, rules, product lineage, columns, limits, and the envelope after the build |
 | 5 | `write-section` | Report text where every number is `{{cell:...}}` and every claim is `{{cite:...}}` |
 | 6 | `judge-hypothesis` | Read the frozen rule against the product values and record the verdict |
+| 7 | `write-paper` | After the study: build a paper from one or more studies. Scope (any verdict), materials, outline, own text and overrides, snapshot, export index |
+| 8 | `revise-paper` | Record reviewer comments as records, make the change where it belongs, and take a new snapshot |
 | Any time | `read-status` | `status`, `ls`, `get`, `refs`, `used-by`, `trace`, `impact`, `readme`, `graph`, `verify`, `viewer` |
 | Any time | `migrate` | Bring an existing project into the structure without backdating or inventing anything |
 

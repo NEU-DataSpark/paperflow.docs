@@ -2,7 +2,7 @@
 title: "Issue codes"
 description: "Every error and warning code that paperflow validate reports, with its cause and the usual fix."
 sidebar:
-  order: 9
+  order: 10
 ---
 
 import { SKILLS_URL } from "../../../../site.config.mjs"
@@ -55,3 +55,21 @@ This page mirrors `references/issues.md` in the <a href={SKILLS_URL}>Skills fold
 | `W-Q-NO-PRODUCT` | No product answers a question | Plan or link the product: `paperflow link P-00J Q-00N` |
 | `W-Q-NO-TEST` | A question is in the decision rule but no test belongs to it | Add a test for it (bump the rule `version` if frozen), or retire the question |
 | `W-UNUSED-SECTION` | A report section answers no hypothesis and uses no product | Fill `answers` and `uses`, or retire it |
+
+## Paper issues
+
+`paperflow paper validate --json` prints the same shape, with file paths relative to the paper's folder. A paper also reports `E-SCHEMA`, `E-ID-DUP`, `E-REF`, `E-KEY`, `E-NUMBER` and `W-UNVERIFIED` with the meanings above, applied to its own files and text; references into a study are written `alias:ID`. See [Writing a paper](/guide/writing-a-paper/).
+
+| Code | Severity | Meaning | Usual action |
+| --- | --- | --- | --- |
+| `E-STUDY` | error | A study named in `PAPER.yaml` is missing, is not a study folder, or has validation errors | Fix the path, or fix the errors in that study |
+| `E-SCOPE-CONFLICT` | error | A hypothesis is listed twice in `scope.yaml`, or is both selected and excluded | Keep one entry |
+| `E-UNTESTED-RESULT` | error | A hypothesis with no verdict is selected with `role: result` | Judge it in the study, or make it a `limitation` |
+| `E-MATERIAL-DUP` | error | An object has more than one role in `materials.yaml` | Keep one |
+| `W-UNACCOUNTED` | warning | An active hypothesis of a referenced study is neither selected nor excluded | Select it, or exclude it with a reason |
+| `W-UNSORTED` | warning | An object the selected hypotheses reach has no role in `materials.yaml` | Give it a role (`dropped` is a role) |
+| `W-HYPOTHESIS-OMITTED` | warning | A hypothesis selected as a result is answered by no section | Add `answers`, or take the report section that answers it |
+| `W-PRODUCT-NOT-OK` | warning | A product the paper shows is stale, partial, failed or not built. Blocks the export | Rebuild it in the study, or say so in the text |
+| `W-OVERRIDE-SOURCE-CHANGED` | warning | A report section that a paper section replaced has changed since | Read it, follow it or not, then record the new hash |
+| `W-PAPER-STALE` | warning | A study object the paper used changed since the latest snapshot. Blocks the export | Update the affected sections, then take a new snapshot |
+| `W-REVIEW-PENDING` | warning | A review comment has no disposition yet. Blocks the export | Decide and respond |

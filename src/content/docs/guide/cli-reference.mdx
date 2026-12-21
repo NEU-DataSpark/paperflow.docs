@@ -2,7 +2,7 @@
 title: "CLI reference"
 description: "Every paperflow command, the --json output shape and the exit codes."
 sidebar:
-  order: 8
+  order: 9
 ---
 
 import { DESIGN_DOCS_URL } from "../../../../site.config.mjs"
@@ -71,6 +71,22 @@ A dataset does not name the hypothesis it serves any more (`link D-001 H-001` is
 | `used-by <id> [study-dir]` | Show what refers to an object |
 | `trace <target> [study-dir]` | Trace an object or a cell (`P-001#key@column`) back to its products, data, rules, hypotheses and sources |
 | `impact <id> [study-dir]` | Show what a change to an object affects |
+
+### Write a paper
+
+`paperflow paper <command> [paper-dir]` works on a paper: a folder with a `PAPER.yaml` that reads one or more studies and never writes to them. The folder defaults to the current one. See [Writing a paper](/guide/writing-a-paper/).
+
+| Command | What it does |
+| --- | --- |
+| `paper init [paper-dir]` | Create the folder skeleton of a paper. Options: `--study alias=path` (repeat for several studies), `--claim`, `--name`, `--title`, `--language`, `--venue` |
+| `paper new section [paper-dir]` | Add a section to the outline. Options: `--title`, `--kind`, `--parent`, and at most one of `--from alias:R-1` (take a report section as it is) and `--overrides alias:R-2` (own text that replaces it; the hash of the replaced section is recorded) |
+| `paper new review [paper-dir]` | Add a review comment as a record. Options: `--on` (the snapshot the comment is about), `--label`, `--gist`, `--concern` (repeat) |
+| `paper validate [paper-dir]` | Check the paper and every reference into its studies. Exits `1` on errors |
+| `paper status [paper-dir]` | Show the scope, how much of the inventory has a role, the outline, review comments and the latest snapshot |
+| `paper snapshot [paper-dir]` | Write the next version, `snapshots/vN.yaml`, with the hash of every study object and section text the paper uses. Refused while there are errors |
+| `paper export [paper-dir]` | Write the export index of paths and hashes (`--out <file>`). Refused while there are errors, stale inputs, products that are not `ok` or pending comments |
+
+A reference into a study carries the alias from `PAPER.yaml`, such as `assoc:H-001`. The commands never write into a study.
 
 ### View in a browser
 
