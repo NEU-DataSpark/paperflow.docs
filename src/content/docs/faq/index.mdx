@@ -1,0 +1,53 @@
+---
+title: "FAQ"
+description: "Short answers about what Paperflow checks, what it leaves to you, and how to use it with an LLM."
+sidebar:
+  order: 1
+  label: "Questions"
+---
+
+import { PACKAGE_NAME, PACKAGE_PUBLISHED, NODE_MIN_VERSION } from "../../../../site.config.mjs"
+
+## Does Paperflow tell me whether my conclusion is right?
+
+No. The CLI checks structure, format and completeness, and that every reference, hash and quote holds. A verdict is written by an LLM or a person as a record, and the CLI checks that the record is complete and that the evidence it cites exists. It never recomputes the verdict.
+
+## Does Paperflow run my analysis or build my tables?
+
+No. How a product is made and what format its data has are up to you. The producer writes the product envelope, and the CLI validates it. The helper commands `manifest` and `seal` only read files and fill in hash fields.
+
+## Which data formats can I use?
+
+Any. Files under `raw/`, `derived/` and a product's outputs are registered by path and hash. If you declare columns and a key for a table, Paperflow checks that the columns exist and the keys are unique, so a report can cite a cell.
+
+## Why can an LLM verify a source and freeze a rule?
+
+Both are open to LLMs and to people, because the research chain is iterated by an LLM. The cost is that the actor must be recorded, and the tool warns when one actor performed all three steps (`W-SAME-ACTOR`). Have a different actor check at least one of them when it matters.
+
+## What happens if I change a rule after freezing it?
+
+Bump its `version`, add a `changes` entry with the reason, and run `paperflow freeze` again. The command refuses without both. Without them the study reports `E-RULE-FROZEN`. If the data was already collected, the late freeze is reported as `W-RULE-LATE`.
+
+## What is a link-only source?
+
+A web source with no stored copy. It needs a `url` and an `accessed` date. Its quotes cannot be checked, so it reports `W-SRC-LINK-ONLY` and it cannot be marked verified, even by a person.
+
+## Can I use Paperflow on a project that already exists?
+
+Yes. The `migrate` Skill brings an existing project into the structure without backdating or inventing anything.
+
+## How do I install it?
+
+{PACKAGE_PUBLISHED ? (
+  <>Run <code>npx {PACKAGE_NAME}</code>, or install the package; the command is <code>paperflow</code>. It needs Node {NODE_MIN_VERSION} or later.</>
+) : (
+  <>The package <code>{PACKAGE_NAME}</code> is not published on npm yet. Build the CLI from source, which needs Node {NODE_MIN_VERSION} or later: see <a href="/guide/getting-started/">Getting started</a>.</>
+)}
+
+## Is there an example?
+
+Yes. The `paperflow-demo` repository is a small simulated study with five hypotheses, five datasets, two products and one report section. It is also the validation target for the CLI tests. The repository root is the root of the study.
+
+## Where do I report a problem?
+
+Open an issue in the product repository, which is linked from the header of every page.

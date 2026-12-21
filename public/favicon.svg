@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Paperflow">
+  <!-- Placeholder: a plain letter mark in the neutral accent colour. Replace when a logo is decided. -->
+  <rect width="32" height="32" rx="6" fill="#4b5563" />
+  <text x="16" y="23" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#f9fafb">P</text>
+</svg>

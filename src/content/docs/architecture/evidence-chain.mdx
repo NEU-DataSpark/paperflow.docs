@@ -1,0 +1,50 @@
+---
+title: "The evidence chain"
+description: "How Paperflow ties a number in a report to its data, rules, hypothesis and sources, and how it detects a stale product."
+sidebar:
+  order: 3
+---
+
+A study is built so that a reader can start at a number in the report and walk back to where it came from. Each step is a recorded reference or a recorded hash, and Paperflow checks both.
+
+```text
+sources  ->  hypotheses  ->  datasets  ->  products  ->  report sections
+ (basis)    (data_needs)     (inputs)      (uses)
+```
+
+## From a report back to a source
+
+- **Report text** contains no bare numbers. A number is written as a cell reference, `{{cell:P-001#key@column}}`, and a claim as `{{cite:S-001}}`. Bare Arabic digits in prose are reported as `E-NUMBER`.
+- **A product** declares its input datasets and rules, and records the hash of each input at the time it was built. It also records its honest `limits`, which are required when a report section uses it.
+- **A dataset** has a manifest with a SHA-256 for every file and a directory hash. A changed file is `E-HASH-DATA`.
+- **A hypothesis** names the sources it is based on, with a role and, where possible, a verbatim quote that is checked against the stored text of the source (`E-QUOTE`).
+- **A source** may have a stored copy with hashes. Without one it is link-only, its quotes cannot be checked, and it cannot be marked verified.
+
+## Freezing the decision rule
+
+A hypothesis carries a decision rule: tests on named products, and the conditions under which the hypothesis counts as supported or refuted. The rule is frozen before the data exists.
+
+- `paperflow freeze H-001 --by llm` writes a SHA-256 of the rule content, canonicalised with RFC 8785 (JCS), excluding the hash itself and the actor.
+- The validator recomputes the hash. A difference with no `version` bump and no `changes` entry is `E-RULE-FROZEN`.
+- A rule frozen after the data was collected is not an error, but it is reported as `W-RULE-LATE` and should be stated in the verdict reasons. Do not backdate `frozen_at`.
+
+## The verdict is a record
+
+A hypothesis verdict has one of six values: `untested`, `inconclusive`, `supported`, `refuted`, `mixed` and `not_supported`. It is a vocabulary for records, not something the CLI computes. A verdict names who judged it, when, which products it relies on and why. The CLI checks the format, that the reasons are not empty, and that the evidence exists and is a product (`E-VERDICT`). A `supported` or `refuted` verdict that cites a product which is not `ok`, or which is stale, is reported as `W-EVIDENCE-PARTIAL`.
+
+Both an LLM and a person may verify a source and freeze a rule. The actor must be recorded, and `W-SAME-ACTOR` points out when one actor did all three steps.
+
+## Staleness
+
+A product is stale when what it was built from has changed. That means:
+
+- an input hash in `product.json` differs from the directory hash in that dataset's manifest;
+- a rule file's version or hash differs from the one recorded;
+- a rule declared as `name@version` in `products.yaml` is at another version;
+- the inputs declared in `products.yaml` differ from those in `product.json`.
+
+Stale products are reported as `W-STALE` and listed by `status`. Parameters and code hashes are declared information. Their format is checked, but they are not used to decide staleness.
+
+## The overview diagram is a product
+
+`paperflow graph --format svg` draws the study from left to right: sources, hypotheses, data, products and the result. The diagram is itself registered as a product of the study (`kind: study-overview`), so it has an envelope, limits and hashes like any other. `paperflow graph --check` regenerates it and compares it byte by byte, which is how a CI job confirms it is up to date.

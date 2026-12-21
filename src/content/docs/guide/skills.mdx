@@ -1,0 +1,33 @@
+---
+title: "Skills"
+description: "The Paperflow Skills guide an LLM through the research chain with the CLI, one sub-Skill per step, with the validation loop at the centre."
+sidebar:
+  order: 4
+---
+
+import { SKILLS_URL } from "../../../../site.config.mjs"
+
+Every step of the research chain is iterated by an LLM: the data comes from code an LLM wrote, the intermediate research from an LLM analysing the data with that code, and the report from an LLM assembling it. The Skills guide the LLM to produce objects in the agreed structure, run `paperflow validate --json` in a loop and fix the reported issues until it passes.
+
+The Skills live in the <a href={SKILLS_URL}>`skills/paperflow/` folder</a> of the product repository. One parent Skill routes, and each sub-Skill sits in a nested folder with its own `SKILL.md`. Skills and the CLI are released together, so a Skill never names a CLI version; when a command or an option is missing, the LLM runs `paperflow --help` and adapts.
+
+## The order of work
+
+| Step | Skill | What it covers |
+| --- | --- | --- |
+| 1 | `register-source` | Register a reference: stored copy, hashes, verbatim quotes, the `verified` record |
+| 2 | `draft-hypothesis` | Draft a hypothesis and its decision rule, link its basis, data and products, and freeze the rule before the data exists |
+| 3 | `design-product` | Datasets and manifests, rules, product lineage, columns, limits, and the envelope after the build |
+| 4 | `write-section` | Report text where every number is `{{cell:...}}` and every claim is `{{cite:...}}` |
+| 5 | `judge-hypothesis` | Read the frozen rule against the product values and record the verdict |
+| Any time | `read-status` | `status`, `ls`, `get`, `refs`, `used-by`, `trace`, `impact`, `readme`, `graph`, `verify` |
+| Any time | `migrate` | Bring an existing project into the structure without backdating or inventing anything |
+
+## Hard rules the Skills enforce
+
+- The tool never computes a verdict. A verdict is a record written by whoever judged, with `judged_by` set to `llm` or a person's name.
+- The actor is always recorded: `drafted_by`, `verified.by`, `decision_rule.frozen_by` and `verdict.judged_by` take `llm` or a person's name.
+- An issue is never fixed by loosening the truth. A rule that changed after it was frozen needs a version bump and a `changes` entry; a quote that is not in the stored text is a wrong claim, not a wrong quote.
+- IDs are never reused. Retire an object instead of deleting it.
+- Everything written into a study is in the study's language (`language` in `STUDY.yaml`). The tool's own output is English.
+- No secrets, accounts or personal data go into a study.

@@ -1,0 +1,49 @@
+---
+title: "Reviewing a study"
+description: "How a reviewer or collaborator reads a Paperflow study and follows a claim back through products, data, rules, hypotheses and sources."
+sidebar:
+  order: 5
+---
+
+You can review a study without having built it. The query commands answer, from the files alone, what a number rests on and what a change would affect. They only read; none of them recomputes a verdict.
+
+## Get the overview
+
+```sh
+paperflow status
+paperflow readme --out-dir overview
+```
+
+`status` shows the recorded verdicts, the stale products and the objects that need attention: stale, orphaned, unused, unverified, link-only, without a verdict, with partial evidence or with a rule frozen late. `readme` writes `README.md`, a study overview with tables of hypotheses, datasets, products, rules, sources and report sections, and `graph.mmd`, the complete relationship graph.
+
+`paperflow graph --format svg` draws the main lineage from left to right: sources, hypotheses, data, products and the result. Hypotheses are coloured by their recorded verdict.
+
+## Follow a number back to its evidence
+
+```sh
+paperflow trace "P-001#integer@violations"
+```
+
+A cell reference has the form `P-001#key@column`. The output lists the products, datasets, rules, hypotheses and sources the number relies on, and prints the value read from the data table. Nothing is computed. Give `trace` an object ID instead of a cell to trace a hypothesis or a report section.
+
+## Ask what a change would touch
+
+```sh
+paperflow impact R-1
+paperflow used-by D-001
+paperflow refs H-001
+```
+
+`impact` is the reverse of `trace`. A change to a rule reaches the datasets and products that use it, the hypotheses they support and the report sections that answer them. `refs` lists what an object points to, and `used-by` lists what points to it.
+
+## Check the hashes
+
+```sh
+paperflow verify
+```
+
+`verify` checks every recorded hash: dataset manifests, stored source copies and product outputs. When raw data lives in external storage and is not on your machine, `paperflow verify --offline` checks only the hashes recorded in git and marks the result as not checked.
+
+## What a reviewer should read in a verdict
+
+A verdict record has a status, who judged it, when, which products it relies on, and the reasons. The tool checks that the record is complete and that the products it cites exist. It does not tell you whether the judgment is right, so read the reasons against the frozen rule. Two warnings are worth attention: `W-RULE-LATE` (the rule was frozen after the data was collected) and `W-SAME-ACTOR` (the same actor verified the sources, froze the rule and judged the verdict). See [issue codes](/guide/issue-codes/).

@@ -1,0 +1,60 @@
+---
+title: "Decision records"
+description: "The decisions that shaped Paperflow, grouped by topic, with a pointer to the full decision log in the product repository."
+sidebar:
+  order: 1
+  label: "By topic"
+---
+
+import { DECISIONS_URL } from "../../../../site.config.mjs"
+
+The full log, with the reasons, the changes to the research structure spec and the open items, is <a href={DECISIONS_URL}>`docs/decisions.md`</a> in the product repository. This page groups the decisions by topic. Where the two disagree, the log is right.
+
+The log uses three words. **Decided** means the project owner said so explicitly. **Proposed** means it was suggested and must be confirmed before implementation. **Implemented, to confirm** means the implementation had to fix a detail the spec left open. At the time of the log (2026-12-20) none is in the last two states.
+
+## Scope
+
+| Decision | Summary |
+| --- | --- |
+| D1 | The CLI is written in TypeScript, with a matching set of Skills |
+| D2 | The CLI does not build products |
+| D12 | The CLI does not compute or judge conclusions |
+| D4 | Rendering moves out of Paperflow |
+
+## Data and structure
+
+| Decision | Summary |
+| --- | --- |
+| D3 | Data format is free: a strict fixed core, a free payload and an optional convention |
+| D11 | Cell references use `@` between key and column: `{{cell:P-003#key@column}}` |
+| D13 | A decision rule carries a freeze hash, written by the `freeze` command |
+| D14 | A hypothesis verdict has six values, one more than the spec: `not_supported` |
+| D16 | Verifying a source and freezing a rule are open to LLMs, but the actor must be recorded |
+| D17, D18 | The CLI generates the study overview and relationship graphs, and the overview diagram is a product of the study |
+| D24, D28 | Cited PDFs and web snapshots are stored when they can be. A web source may be link-only, with a warning, and cannot be verified |
+
+## Distribution and tooling
+
+| Decision | Summary |
+| --- | --- |
+| D5, D6 | Runtime is Node, published to npm, `npx` is supported, and there is no single-file binary |
+| D20 | The npm package name is `@neu-dataspark/paperflow`, because the unscoped name is taken by an unrelated package |
+| D22 | Minimum Node version is 22 |
+| D7, D9 | pnpm and Vite Plus; no semicolons and `printWidth: 200` |
+| D21, D26 | `yaml` and `zod` for parsing and schemas; `commander` for the command line |
+| D25 | Skills do not name a CLI version |
+
+## Repositories and language
+
+| Decision | Summary |
+| --- | --- |
+| D8 | Licence Apache-2.0, copyright NEU DataSpark |
+| D10 | The example study is in `paperflow-demo`; test fixtures are in the Paperflow repository |
+| D19 | All repository content is in English |
+| D23 | The decision log and the code are authoritative over the spec copy |
+
+## Still open
+
+- The `@neu-dataspark` npm scope is not registered yet. It must be before the first publish.
+- Where the study root directory lives, the numbering range and privacy are open items from the spec.
+- Whether `pnpm install --frozen-lockfile` reproduces the lockfile through the intranet npm mirror has not been verified.

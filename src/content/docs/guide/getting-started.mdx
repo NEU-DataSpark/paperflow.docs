@@ -1,0 +1,62 @@
+---
+title: "Getting started"
+description: "Install the Paperflow CLI, create an empty study and run the first validation."
+sidebar:
+  order: 2
+---
+
+import { PACKAGE_NAME, PACKAGE_PUBLISHED, REPO_URL, NODE_MIN_VERSION } from "../../../../site.config.mjs"
+
+## Requirements
+
+- Node.js {NODE_MIN_VERSION} or later. Paperflow is distributed through npm and `npx` only; there is no single-file binary.
+- Git. A study lives in a git repository, and the CLI keeps its cache in `.paperflow/`, which the study ignores.
+- pnpm, only if you build the CLI from source.
+
+## Get the CLI
+
+{PACKAGE_PUBLISHED ? (
+  <>
+    Run it without installing: <code>npx {PACKAGE_NAME} --help</code>. The installed command is <code>paperflow</code>.
+  </>
+) : (
+  <>
+    The package <code>{PACKAGE_NAME}</code> is not published on npm yet. Build it from source: clone the <a href={REPO_URL}>product repository</a> and run these commands in the clone.
+  </>
+)}
+
+```sh
+pnpm install
+pnpm build
+node dist/cli.mjs --help
+```
+
+The build writes `dist/cli.mjs`. In the rest of this guide `paperflow` stands for `node <path to>/dist/cli.mjs`, or for the installed command once the package is published.
+
+## Create a study
+
+```sh
+paperflow init my-study --name my-study --title "My study" --purpose "One sentence on what the study is for"
+```
+
+`init` creates `STUDY.yaml`, an empty `products/products.yaml`, the three files in `presentation/`, empty `sources/`, `hypotheses/`, `data/` and `rules/` folders, and a `.gitignore` that contains `.paperflow/`. Running it in a folder that already holds a study is an error.
+
+## Add an object and check
+
+`new` allocates the next free ID and writes a template. A hypothesis needs a title:
+
+```sh
+cd my-study
+paperflow new hypothesis --title "Addition is associative in the integers"
+paperflow validate
+```
+
+`validate` prints every issue and exits with `0` when there is no error. Warnings do not change the exit code, but each one should be fixed or deliberately accepted. Add `--json` when a script or an LLM reads the result. [Issue codes](/guide/issue-codes/) explains every code.
+
+## The working loop
+
+1. Change one object.
+2. Run `paperflow validate --json`.
+3. Fix the errors until the exit code is `0`, then read the warnings.
+
+Do not make an issue disappear by loosening the truth: do not invent a quote to pass a quote check, and do not mark a source verified to silence a warning. The [Skills](/guide/skills/) repeat this rule at every step.

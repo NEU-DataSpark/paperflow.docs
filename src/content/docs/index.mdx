@@ -1,0 +1,33 @@
+---
+title: "Paperflow"
+description: "Paperflow is a command-line tool and a set of Skills that keep a research study structured, referenced and checkable. It checks the record; it never builds products or judges conclusions."
+---
+
+import { PACKAGE_NAME, PACKAGE_PUBLISHED, REPO_URL, DEMO_REPO_URL } from "../../../site.config.mjs"
+
+Paperflow supports the construction process of basic research. A study is a folder of small files: sources, hypotheses, datasets, rules, products and a report. The `paperflow` command checks that the folder follows the agreed structure and that every reference, hash and quote holds. A matching set of Skills guides an LLM through the research chain with that command.
+
+## What Paperflow does and does not do
+
+| Paperflow does | Paperflow does not |
+| --- | --- |
+| Create the folder structure and allocate IDs | Build products or run your analysis |
+| Check references, hashes, quotes and completeness | Decide what format your data has |
+| Manage the links between research objects | Judge whether a conclusion holds |
+| Answer queries: what does this number rest on, what does this change affect | Compute a verdict |
+| Draw the relationship graph of a study | Render products (rendering is left to other tools) |
+
+A verdict is a record written by whoever judged the hypothesis, an LLM or a person. The tool checks that the record is complete and that the evidence it cites exists. See [the evidence chain](/architecture/evidence-chain/) for how.
+
+## Where to start
+
+- **You run a study and want to use Paperflow:** read [Getting started](/guide/getting-started/), then [Study structure](/guide/study-structure/) and [Skills](/guide/skills/).
+- **You review or collaborate on a study:** read [Reviewing a study](/guide/reviewing-a-study/), which shows how to follow a number back to its data and sources.
+- **You look things up:** the [CLI reference](/guide/cli-reference/) and the [issue codes](/guide/issue-codes/) list every command and every code the tool reports.
+- **You want to know why it works this way:** the [architecture](/architecture/overview/) and the [decision records](/decisions/).
+
+## Status
+
+The CLI and the Skills are implemented in the product repository (<a href={REPO_URL}>source and issues</a>). {PACKAGE_PUBLISHED ? <>The package is published as <code>{PACKAGE_NAME}</code>.</> : <>The package name is <code>{PACKAGE_NAME}</code>, but it is not published on npm yet, so install from source for now: see <a href="/guide/getting-started/">Getting started</a>.</>}
+
+A small worked study, which also serves as the validation target for the CLI, is in the <a href={DEMO_REPO_URL}><code>paperflow-demo</code></a> repository.

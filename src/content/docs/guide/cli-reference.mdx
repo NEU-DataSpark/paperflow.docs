@@ -1,0 +1,72 @@
+---
+title: "CLI reference"
+description: "Every paperflow command, the --json output shape and the exit codes."
+sidebar:
+  order: 6
+---
+
+import { DECISIONS_URL } from "../../../../site.config.mjs"
+
+Run `paperflow <command> [study-dir]`. Commands that read a study take an optional `study-dir`, which defaults to the current folder. Run `paperflow --help` or `paperflow <command> --help` for the options of the version you have installed.
+
+## Output and exit codes
+
+Every command supports `--json`. Output is deterministic: objects are sorted by ID and there are no timestamps, so the same input gives byte-identical output.
+
+| Code | Meaning |
+| --- | --- |
+| `0` | OK, no issues |
+| `1` | Validation errors, or a folder that is not a study |
+| `2` | Usage error, such as an unknown ID or an impossible link |
+| `3` | Internal error, or not implemented |
+
+`paperflow validate --json` prints `{"issues": [{"code", "severity", "id", "file", "message"}]}`. `severity` is `error` or `warning`, `id` is the object ID (empty for the whole study), and issues are sorted by `code` and then `id`.
+
+## Commands
+
+### Create and edit
+
+| Command | What it does |
+| --- | --- |
+| `init [study-dir]` | Create the folder skeleton of a study. Options: `--name`, `--title`, `--language`, `--purpose` |
+| `new <kind> [study-dir]` | Allocate an ID and write a template. `kind` is `source`, `hypothesis`, `dataset`, `rule`, `product` or `section`. Options: `--title`, `--type`, `--url`, `--name`, `--kind`, `--by` |
+| `link <from> <to> [study-dir]` | Add a reference from the first object to the second |
+| `unlink <from> <to> [study-dir]` | Remove a reference |
+| `retire <id> [study-dir]` | Mark an object retired. Its ID is never reused. `--superseded-by` names the replacement |
+| `freeze <id> [study-dir]` | Freeze the decision rule of a hypothesis. Requires `--by` (`llm` or a person's name) |
+| `manifest <dataset-id> [study-dir]` | Write the manifest of a dataset: every file under `raw/` and `derived/` with its SHA-256, and `dir_sha256` |
+| `seal <id> [study-dir]` | Fill in the hash fields of a product envelope, or the copy hashes of a source, from the files, datasets and rules they describe |
+
+`new`, `link`, `unlink`, `retire` and `freeze` edit only the field they own and keep comments and layout. `manifest` and `seal` only read files and fill in hash fields; they produce no content.
+
+### Check
+
+| Command | What it does |
+| --- | --- |
+| `validate [study-dir]` | Check a study and report issues. Writes `.paperflow/registry.json` unless `--no-registry` is given |
+| `verify [study-dir]` | Check every recorded hash: manifests, source copies and product outputs. `--offline` checks only the hashes recorded in git |
+| `status [study-dir]` | Show recorded verdicts, stale products and the objects that need attention. Exits `1` when `validate` would |
+
+### Look things up
+
+| Command | What it does |
+| --- | --- |
+| `ls [study-dir]` | List the objects of a study, by kind and then by ID |
+| `get <id> [study-dir]` | Show the metadata of one object |
+| `refs <id> [study-dir]` | Show what an object refers to |
+| `used-by <id> [study-dir]` | Show what refers to an object |
+| `trace <target> [study-dir]` | Trace an object or a cell (`P-001#key@column`) back to its products, data, rules, hypotheses and sources |
+| `impact <id> [study-dir]` | Show what a change to an object affects |
+
+### Generate
+
+| Command | What it does |
+| --- | --- |
+| `readme [study-dir]` | Write the study overview `README.md` and `graph.mmd` into a folder (`--out-dir`). `--check` compares instead of writing, for CI |
+| `graph [study-dir]` | Draw the relationship graph as an SVG overview or as Mermaid (`--format svg\|mermaid`, `--out <file>`). `--check` compares instead of writing |
+
+The generated text is always English and does not change with the study's language. Both commands read only object metadata, never the contents of products.
+
+## Design
+
+The scope of the CLI and the decisions behind each command are in the <a href={DECISIONS_URL}>decision log</a>. See also the [decision records](/decisions/) on this site.

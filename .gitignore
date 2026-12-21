@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+.deploy/
+tsconfig.tsbuildinfo
+
+# Local env files
+.env
+.env.local
+.env.*.local
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Scratch
+.tmp/

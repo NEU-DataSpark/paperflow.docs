@@ -1,0 +1,24 @@
+// The one place that holds the site domain and the project links (verify:residue allows hosts only here).
+// Served by a Cloudflare Worker on this custom domain (see AGENTS.md, deployment status).
+export const SITE_URL = "https://paperflow.hagicode.com"
+export const SITE_BASE = "/"
+
+// The Worker's workers.dev address, used only to warm the deployment. Empty until the Worker exists (see AGENTS.md);
+// when set, give the bare host such as "paperflow-docs.<account>.workers.dev".
+export const WORKERS_DEV_HOST = ""
+
+// The product repository (CLI and Skills): source and issues. Pages import these instead of writing the address.
+export const REPO_URL = "https://github.com/NEU-DataSpark/paperflow"
+export const ISSUES_URL = "https://github.com/NEU-DataSpark/paperflow/issues"
+export const DECISIONS_URL = "https://github.com/NEU-DataSpark/paperflow/blob/main/docs/decisions.md"
+export const SKILLS_URL = "https://github.com/NEU-DataSpark/paperflow/tree/main/skills/paperflow"
+// The example study that Paperflow validates in its tests.
+export const DEMO_REPO_URL = "https://github.com/NEU-DataSpark/paperflow-demo"
+export const DOCS_REPO_URL = "https://github.com/NEU-DataSpark/paperflow.docs"
+
+// The npm package name decided in D20. The `@neu-dataspark` scope was not registered when the decision was logged (2026-12-20),
+// so no page may say the package is published until PACKAGE_PUBLISHED is true. Flip it when the first release is on npm.
+export const PACKAGE_NAME = "@neu-dataspark/paperflow"
+export const PACKAGE_PUBLISHED = false
+// Minimum Node version (`engines.node` in the product repository, decision D22).
+export const NODE_MIN_VERSION = "22"

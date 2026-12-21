@@ -1,0 +1,44 @@
+---
+title: "Overview"
+description: "The scope of the Paperflow CLI and Skills, the three layers of a study, and what Paperflow leaves out on purpose."
+sidebar:
+  order: 2
+---
+
+Paperflow is a repository made of a TypeScript command-line tool (the CLI) and a matching set of Skills. The CLI is the constraint gate and the structure-and-relationship manager of a research project.
+
+## Responsibilities of the CLI
+
+| Area | Commands |
+| --- | --- |
+| Folder structure | `init` creates the skeleton, `new` allocates an ID and writes a template, `retire` marks an object retired |
+| Common definitions | The metadata schema of each object kind, exported as JSON Schema |
+| Common queries | `get`, `ls`, `refs`, `used-by`, `trace`, `impact`, and the orphaned and stale objects reported by `status` |
+| Link management | `link` and `unlink` add and remove reference edges. The CLI checks for dangling references and disallowed edges |
+| Validation | `validate`, `verify`, `freeze` check that the format is correct, the files are complete, references and hashes are consistent, and the rules follow the constraints |
+| Generated views | `readme` and `graph` draw the study overview and the relationship graph from existing metadata |
+
+## What the CLI leaves out on purpose
+
+- **It does not build products.** The producer writes the product envelope itself, and the CLI only validates it. How a product is made and what format its data has are left free.
+- **It does not judge conclusions.** Whether a conclusion holds is judged by an LLM or a person and recorded in the agreed format. The CLI checks that the record is complete and that the evidence it cites exists. It does not recompute the verdict and does not replace the judgment.
+- **It does not render.** A free data format cannot be rendered uniformly, so the rendering rules are a contract for renderers that live elsewhere. The one drawing the CLI does itself is the study overview SVG.
+
+## Three layers of a study
+
+| Layer | Content | Validation |
+| --- | --- | --- |
+| Fixed core | Directories, IDs, metadata, reference edges, hashes, status, `limits` | Strict |
+| Free payload | `raw/`, `derived/` and product output files | Path and hash only |
+| Optional convention | `kind`, `columns`, `key`, `{{cell:...}}` | Only when declared, and never used to compute a conclusion |
+
+## The Skills and the CLI
+
+Every step of the research chain is iterated by an LLM, so the Skills are the main way in. A Skill tells the LLM which objects to produce, then sends it into the loop of changing one object, running `paperflow validate --json` and fixing what is reported. The CLI is the gate that loop runs against. Both are released together at the same version, so a Skill never names a CLI version.
+
+## Properties of the tool
+
+- **Deterministic output.** Objects are sorted by ID, there are no timestamps, and the same input gives byte-identical output.
+- **Machine-readable.** Every command supports `--json`. Every issue has a stable code, an object ID and a file location.
+- **Cache outside git.** `validate` writes `.paperflow/registry.json`, written atomically and ignored by git.
+- **Node only.** The runtime is Node 22 or later. It is distributed through npm and `npx`, with no single-file binary.
