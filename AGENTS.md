@@ -4,7 +4,7 @@ For people, see `README.md`. For who the site is for and what it must preserve, 
 
 ## Background
 
-This is the documentation site of Paperflow (`NEU-DataSpark/paperflow`, in the monorepo `repos/paperflow`). It documents the product and holds no product code. The facts come from the product repository, and `docs/decisions.md` there is authoritative over everything written here.
+This is the documentation site of Paperflow (`NEU-DataSpark/paperflow`, in the monorepo `repos/paperflow`). It documents the product and holds no product code. The facts come from the product repository. Its `docs/README.md` and the use cases in `docs/use-cases/` (UC-1 Reader, UC-2 Driver), the Skills in `skills/paperflow/`, the CLI `--help` and its `AGENTS.md` are authoritative over everything written here. The decision log and the spec copy that this site was first written from were removed from that repository on 2026-12-20, so `decisions/index.mdx` lists only decisions that can be checked in the current code and Skills.
 
 The site skeleton (architecture) is taken from the Pinshuo docs site (`pinshuo-mono/repos/Pinshuo.Docs`): an Astro and Starlight site with a `src/content/docs/` tree grouped by topic, a sidebar builder that hides empty groups, residue and content checks, registry neutrality, and a GitHub Actions deploy to `gh-pages` that a Cloudflare Worker serves. The content is all Paperflow's own. This repository did not take over the shared header, footer, promotion card or analytics plugin of that site, and none of them is configured here.
 
@@ -50,7 +50,7 @@ pnpm is pinned in `package.json` (`packageManager`). `pnpm-lock.yaml` is the onl
 
 - Write only facts that the product repository supports. Planned or undecided items are written as such. Do not invent users, benchmarks, download counts or screenshots.
 - The CLI never builds products and never judges conclusions. Do not write a page that suggests it does. This boundary must stay visible.
-- Do not say the package is published until it is. `PACKAGE_PUBLISHED` in `site.config.mjs` is `false`; flip it when `@neu-dataspark/paperflow` is on npm, and the install text on the home page, the getting-started page and the FAQ changes with it. The `@neu-dataspark` scope was not registered when decision D20 was logged.
+- Do not say the package is published until it is. `PACKAGE_PUBLISHED` in `site.config.mjs` is `false`; flip it when `@neu-dataspark/paperflow` is on npm, and the install text on the home page, the getting-started page and the FAQ changes with it. The package was not on npm on 2026-12-21.
 - `src/content/docs/guide/issue-codes.mdx` mirrors `skills/paperflow/references/issues.md` in the product repository, and `guide/cli-reference.mdx` mirrors the CLI help. When a command, option or issue code changes there, change these pages in the same round.
 - Commands shown in pages must work. Run them against a scratch study before writing them down.
 - Every page has a `title` and a `description` of at most 200 characters. Quote them in the front matter, because a colon breaks unquoted YAML.
@@ -61,17 +61,19 @@ pnpm is pinned in `package.json` (`packageManager`). `pnpm-lock.yaml` is the onl
 
 - Domain: `https://paperflow.hagicode.com`, set in `site.config.mjs` (`SITE_URL`). The canonical links and the sitemap follow it.
 - Flow: a push to `main` runs `docs-ci.yml` and `docs-deploy-gh-pages.yml`. Both run `check:registry`, `verify:residue`, `test` and `build:ci`. The deploy workflow publishes `dist/` plus `.github/gh-pages/wrangler.jsonc` as an orphan commit to the `gh-pages` branch, then warms the deployment domains with `scripts/warm-deployment-domains.mjs`. The workflow never calls Cloudflare itself.
-- A Cloudflare Worker named `paperflow-docs` is meant to watch `gh-pages` through Workers Builds and run `npx wrangler deploy`.
+- The Cloudflare Worker `paperflow-docs` is meant to watch `gh-pages` through Workers Builds and run `npx wrangler deploy` (not connected yet, see the status below).
 
-### Deployment status (2026-12-20)
+### Deployment status (2026-12-21)
 
-Configured in this repository only. Nothing on Cloudflare or GitHub has been created or changed. Still to do, by someone with the account:
+- Done: the Worker `paperflow-docs` exists, and the custom domain `paperflow.hagicode.com` is bound to it (Cloudflare created the proxied `AAAA 100::` record). The site returns 200. The first version was uploaded by hand with `cf deploy --prebuilt` (see below), so it shows whatever `dist/` was current at that time, not necessarily `main`.
+- Not done: Workers Builds is not connected. `cf builds repos connections replace` for `NEU-DataSpark/paperflow.docs` fails with error 8000008 (project disconnected from the Git account), because the Cloudflare GitHub App ("Cloudflare Workers and Pages") is not installed on the GitHub organisation `NEU-DataSpark`. An organisation owner has to install it in the browser and allow it for `paperflow.docs`. Then, with the Worker id from `cf workers list`:
+  1. `cf builds repos connections replace --provider-type github --provider-account-id <org id> --provider-account-name NEU-DataSpark --repo-id <repo id> --repo-name paperflow.docs` (ids from `gh api repos/NEU-DataSpark/paperflow.docs`; add `--dry-run` first).
+  2. `cf builds workers create <Worker id>` with the repository fields from step 1, branch `gh-pages`, empty build command, deploy command `npx wrangler deploy`, and the same build token as the sibling docs sites (`cf builds tokens list`). Previews off.
+  3. Do not add a second build configuration that watches `main` with `npx wrangler preview`; it always fails.
+- Not done: `main` on GitHub does not hold this site yet, so `gh-pages` does not exist. The first push to `origin main` creates it through the sync and the deploy workflow.
+- Not done: `WORKERS_DEV_HOST` in `site.config.mjs` is empty. The first `wrangler deploy` from Workers Builds turns on the workers.dev address (`workers_dev: true`); put that host there afterwards so the warm-up checks it too. Until then the warm-up checks only the site domain.
 
-1. Create the Worker `paperflow-docs` (the name in `wrangler.jsonc`).
-2. Connect it to `NEU-DataSpark/paperflow.docs` with Workers Builds: branch `gh-pages`, build command empty, deploy command `npx wrangler deploy`. Install the Cloudflare GitHub App on the organisation if it is not installed.
-3. Attach the custom domain `paperflow.hagicode.com` to the Worker in Cloudflare (it is not written in `wrangler.jsonc`).
-4. Put the Worker's workers.dev host into `WORKERS_DEV_HOST` in `site.config.mjs`, so that the warm-up also checks it. Until then the warm-up checks only the site domain, which fails until step 3 is done.
-5. Check the result with `cf builds list` and by opening the site, and update this section.
+Manual deploy, when Workers Builds is not available: build, copy `dist/` to a scratch folder, run `cf deploy . --dry-run` there once to generate `.cloudflare/output/v1/workers/default/worker.config.json`, set it to `{"name":"paperflow-docs","compatibilityDate":"<date from the generated file>","domains":["paperflow.hagicode.com"]}`, then run `cf deploy --prebuilt`. Add `--dry-run` first. Check the result with `cf workers list` and by opening the site.
 
 Account ids, emails and tokens never go into the repository.
 

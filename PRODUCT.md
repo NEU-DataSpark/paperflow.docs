@@ -12,7 +12,7 @@ Greenfield: the repository holds only `README.md`, `LICENSE`, `NOTICE` and `.git
 
 ## Users
 
-Primary: researchers who run basic research with an LLM and want to install the Paperflow CLI and Skills, set up a study, and keep it valid. Secondary (confirmed): reviewers and collaborators who must read a study's structure and check its evidence chain without having built it. Contributors who want design decisions are a likely third audience but were not confirmed. Readers are English-speaking.
+Primary: researchers who run basic research with an LLM and want to install the Paperflow CLI and Skills, set up a study, and keep it valid. Secondary (confirmed): reviewers and collaborators who must read a study's structure and check its evidence chain without having built it. Contributors who want design decisions are a likely third audience but were not confirmed. The product repository names the two roles Reader (reviews or relies on a study) and Driver (moves a study forward, usually with an LLM). Readers are English-speaking.
 
 Job to be done: understand what Paperflow does and does not do, get a study running, and, as a reviewer, follow a claim back through products, hypotheses and sources.
 
@@ -22,7 +22,7 @@ The docs site is the usage and reference documentation for Paperflow (`NEU-DataS
 
 ## Positioning
 
-Paperflow is a constraint gate and structure-and-relationship manager, not a builder or judge. The CLI never builds products and never computes or judges a verdict (decisions D2, D12 in the Paperflow `docs/decisions.md`); it only checks structure, format, completeness, references and hashes. A neighbouring research tool that builds results or scores conclusions could not truthfully say this. The docs must keep that boundary visible.
+Paperflow is a constraint gate and structure-and-relationship manager, not a builder or judge. The CLI never builds products and never computes or judges a verdict (Paperflow `AGENTS.md` and `docs/README.md`); it only checks structure, format, completeness, references and hashes. A neighbouring research tool that builds results or scores conclusions could not truthfully say this. The docs must keep that boundary visible.
 
 ## Operating Context
 
@@ -37,7 +37,7 @@ Readers work in a terminal and in a git repository per study, with an LLM doing 
 - Delivery: GitHub Actions checks, publish to a `gh-pages` branch, Cloudflare Worker (the Pinshuo chain). Domain, Worker name and account details are not provided and are undecided. The repository is `local-hub-source`: NAS Gitea is the source and `.gitea/workflows/sync-main.yml` fast-forwards `main` to GitHub.
 - Not confirmed: analytics, consent prompts, and any cross-site header or footer. The Pinshuo site inherits these from a shared plugin; do not assume Paperflow wants them.
 - Licence Apache-2.0, copyright NEU DataSpark. Project links must come from one config file, not be hard-coded in content.
-- Facts still unsettled in the product: the npm scope `@neu-dataspark` was not yet registered at the time of the decision log (2026-12-20), so install instructions must not claim the package is published until it is.
+- Facts still unsettled in the product: the package `@neu-dataspark/paperflow` was not on the public npm registry on 2026-12-21 (a lookup returned 404), so install instructions must not claim it is published until it is.
 
 ## Brand Commitments
 
@@ -45,8 +45,7 @@ Name: Paperflow (docs repository: `Paperflow.Docs`, registered as "Paperflow Doc
 
 ## Evidence on Hand
 
-- `repos/paperflow/docs/decisions.md`: the decision log (D1 to D28) and open items.
-- `repos/paperflow/docs/spec/SPEC.md`: background spec copy; the decision log takes precedence.
+- `repos/paperflow/docs/README.md` and `docs/use-cases/` (UC-1 Reader, UC-2 Driver): the product design, with expectation checks. The earlier decision log and spec copy were removed from the product repository on 2026-12-20.
 - `repos/paperflow/skills/paperflow/`: the Skills and `references/issues.md`.
 - `repos/paperflow-demo/`: example study (associativity of addition) with expected validation results.
 - Structural reference: `pinshuo-mono/repos/Pinshuo.Docs` and its `PRODUCT.md`.

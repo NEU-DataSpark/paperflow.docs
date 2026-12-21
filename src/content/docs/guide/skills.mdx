@@ -5,11 +5,13 @@ sidebar:
   order: 4
 ---
 
-import { SKILLS_URL } from "../../../../site.config.mjs"
+import { SKILLS_URL, USE_CASE_DRIVER_URL } from "../../../../site.config.mjs"
 
 Every step of the research chain is iterated by an LLM: the data comes from code an LLM wrote, the intermediate research from an LLM analysing the data with that code, and the report from an LLM assembling it. The Skills guide the LLM to produce objects in the agreed structure, run `paperflow validate --json` in a loop and fix the reported issues until it passes.
 
 The Skills live in the <a href={SKILLS_URL}>`skills/paperflow/` folder</a> of the product repository. One parent Skill routes, and each sub-Skill sits in a nested folder with its own `SKILL.md`. Skills and the CLI are released together, so a Skill never names a CLI version; when a command or an option is missing, the LLM runs `paperflow --help` and adapts.
+
+The person who moves a study forward with an LLM is the Driver. <a href={USE_CASE_DRIVER_URL}>Use case UC-2</a> in the product repository follows a Driver from a question to recorded verdicts with the real commands.
 
 ## The order of work
 

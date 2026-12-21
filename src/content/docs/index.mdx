@@ -1,33 +1,94 @@
 ---
 title: "Paperflow"
-description: "Paperflow is a command-line tool and a set of Skills that keep a research study structured, referenced and checkable. It checks the record; it never builds products or judges conclusions."
+description: "Paperflow is a command-line tool and a set of Skills that tie every number in a study back to its data, rules and hypothesis. It checks the record; it never builds or judges."
+head:
+  - tag: title
+    content: "Paperflow: every number in a study traces back to its evidence"
 ---
 
-import { PACKAGE_NAME, PACKAGE_PUBLISHED, REPO_URL, DEMO_REPO_URL } from "../../../site.config.mjs"
+import { NODE_MIN_VERSION, PACKAGE_NAME, PACKAGE_PUBLISHED, REPO_URL, DEMO_REPO_URL } from "../../../site.config.mjs"
 
-Paperflow supports the construction process of basic research. A study is a folder of small files: sources, hypotheses, datasets, rules, products and a report. The `paperflow` command checks that the folder follows the agreed structure and that every reference, hash and quote holds. A matching set of Skills guides an LLM through the research chain with that command.
+**Paperflow makes every number in a study traceable to its data, its rules and its hypothesis.**
 
-## What Paperflow does and does not do
+It is a command-line tool (the CLI) with a matching set of Skills, and it supports the construction process of basic research. The research itself is done by an LLM or a researcher. Paperflow guards the structure: where each object lives, what it refers to, whether the hashes agree and whether the record is complete.
 
-| Paperflow does | Paperflow does not |
+## The problems it addresses
+
+An LLM makes every step of a study faster: the data comes from code it wrote, the intermediate analysis from reading that data, and the presentation pages from assembling the result. Speed makes the following problems more visible.
+
+- **Conclusions are scattered and their origin is unclear.** They sit across documents, notebooks and websites, and it is often hard to say which data, rule or hypothesis a number came from.
+- **Presentation and computation are mixed.** A site both displays and computes, so changing an analysis means changing the front end.
+- **Nobody checks the citations.** Papers and web pages are cited in prose, without anyone confirming the quote or knowing which conclusion depends on which source.
+- **The standard is set after the result.** When "what counts as support" is decided after seeing the data, a conclusion can drift to fit it.
+- **What was not done is invisible.** Hypotheses with no evidence, and analyses that failed or were only partly finished, quietly disappear from the final report.
+
+## How a study is organised
+
+### A study is a folder
+
+A study is a set of small files. Each kind of object has a fixed place and a numbered ID.
+
+| Object | Prefix | The question it answers |
+| --- | --- | --- |
+| Source | `S-` | What material is this based on? |
+| Hypothesis | `H-` | What do we claim, and what would make it hold? |
+| Dataset | `D-` | Where does the data come from, and what is it? |
+| Product | `P-` | What did the data and the rules produce? |
+| Report section | `R-` | What does the reader see? |
+
+Work runs from hypothesis to data to products to report. Design runs the other way: start from what the report needs. See [Study structure](/guide/study-structure/) for the full layout.
+
+### Seven principles
+
+1. **A hypothesis drives everything.** Data is collected to test a hypothesis, products are computed to test it, and the report is written to answer it.
+2. **The decision rule comes before the data.** A hypothesis's rule is frozen before the results are seen, and the freeze records a hash. Any later change leaves a version and a change record.
+3. **Refer by ID, not by path.** Folders can be reorganised without breaking a reference.
+4. **Upstream is immutable, downstream is rebuildable.** Raw data is read-only. Products and the report can be regenerated from upstream data and rules.
+5. **A number carries its limits.** A product without stated `limits` cannot go into a report.
+6. **A number in the report is a reference, not typed text.** A number in prose is written as a reference to a product cell, such as `{{cell:P-003#key@column}}`, and cannot appear from nowhere.
+7. **What was not done is stated.** A hypothesis with no evidence shows as untested, and a failed or partial product is labelled as such.
+
+### The tool guards structure and makes no judgment
+
+This is the most important boundary of Paperflow.
+
+| The CLI is responsible for | The CLI is not responsible for |
 | --- | --- |
-| Create the folder structure and allocate IDs | Build products or run your analysis |
-| Check references, hashes, quotes and completeness | Decide what format your data has |
-| Manage the links between research objects | Judge whether a conclusion holds |
-| Answer queries: what does this number rest on, what does this change affect | Compute a verdict |
-| Draw the relationship graph of a study | Render products (rendering is left to other tools) |
+| Creating the folder skeleton, allocating IDs and writing templates | Producing products. The data format is not restricted either |
+| Managing references between objects (`link`, `unlink`) | **Judging whether a conclusion holds** |
+| Validating format, file completeness, references, hashes and quotes (`validate`, `verify`) | Recomputing a verdict |
+| Querying and tracing (`ls`, `trace`, `impact`, `status`) | |
+| Generating the study overview and the relationship graph (`readme`, `graph`) | |
 
-A verdict is a record written by whoever judged the hypothesis, an LLM or a person. The tool checks that the record is complete and that the evidence it cites exists. See [the evidence chain](/architecture/evidence-chain/) for how.
+Whether a conclusion holds is judged by an LLM or a researcher and recorded as the hypothesis's `verdict`, which takes one of six values such as `supported`, `refuted` and `inconclusive`, together with who judged it. The CLI only checks that the record is complete and that the evidence it cites exists. See [the evidence chain](/architecture/evidence-chain/).
 
-## Where to start
+The LLM and the tool each have their part. The LLM does the research, and Paperflow is the gate every change has to pass.
 
-- **You run a study and want to use Paperflow:** read [Getting started](/guide/getting-started/), then [Study structure](/guide/study-structure/) and [Skills](/guide/skills/).
-- **You review or collaborate on a study:** read [Reviewing a study](/guide/reviewing-a-study/), which shows how to follow a number back to its data and sources.
-- **You look things up:** the [CLI reference](/guide/cli-reference/) and the [issue codes](/guide/issue-codes/) list every command and every code the tool reports.
+## How to use it
+
+1. **Get the CLI.** It needs Node {NODE_MIN_VERSION} or later. {PACKAGE_PUBLISHED ? <>Run it with <code>npx {PACKAGE_NAME}</code>.</> : <>The package <code>{PACKAGE_NAME}</code> is not published on npm yet, so build it from source. <a href="/guide/getting-started/">Getting started</a> has the steps.</>}
+2. **Let the LLM work from the Skills.** The Skills in the <a href={REPO_URL}>product repository</a> guide an LLM along the research chain: register a source, draft and freeze a hypothesis, design a product, write a report section, judge a hypothesis, read the status, and migrate an existing project. See [Skills](/guide/skills/).
+3. **Validate after every change.** Run `paperflow validate --json`, fix every error until the exit code is `0`, then go through the warnings. Do not make an issue disappear by loosening the truth: do not invent a quote, do not mark a source verified to silence a warning, and do not change a frozen rule without bumping its version.
+
+```sh
+paperflow init my-study --name my-study --title "My study" --purpose "The question to answer"
+paperflow freeze H-001 --by llm     # freeze the decision rule before the data exists
+paperflow validate --json           # after every change
+paperflow status                    # what still needs attention
+paperflow trace "P-001#key@column"  # where a number comes from
+```
+
+## Where to go next
+
+- **You run a study:** [Getting started](/guide/getting-started/), then [Study structure](/guide/study-structure/) and [Skills](/guide/skills/).
+- **You review or collaborate on a study:** [Reviewing a study](/guide/reviewing-a-study/) shows how to follow a number back to its data and sources.
+- **You look things up:** the [CLI reference](/guide/cli-reference/) and the [issue codes](/guide/issue-codes/).
 - **You want to know why it works this way:** the [architecture](/architecture/overview/) and the [decision records](/decisions/).
+
+## A worked example
+
+<a href={DEMO_REPO_URL}><code>paperflow-demo</code></a> is a small simulated study. It tests whether addition is associative in the integers, finite decimals, complex numbers and real numbers, with a 64-bit floating-point control to show that the check can find a counterexample. It holds five hypotheses, five datasets, one rule, two products and one report section, which together show the whole record chain from hypothesis to data to product to report. The mathematical answers are already known; the point is the structure. It is also the validation target for the CLI tests.
 
 ## Status
 
-The CLI and the Skills are implemented in the product repository (<a href={REPO_URL}>source and issues</a>). {PACKAGE_PUBLISHED ? <>The package is published as <code>{PACKAGE_NAME}</code>.</> : <>The package name is <code>{PACKAGE_NAME}</code>, but it is not published on npm yet, so install from source for now: see <a href="/guide/getting-started/">Getting started</a>.</>}
-
-A small worked study, which also serves as the validation target for the CLI, is in the <a href={DEMO_REPO_URL}><code>paperflow-demo</code></a> repository.
+The CLI and the Skills are implemented in the <a href={REPO_URL}>product repository</a>, which is also where to report problems. {PACKAGE_PUBLISHED ? <>The package is published as <code>{PACKAGE_NAME}</code>.</> : <>The package is not published on npm yet.</>}

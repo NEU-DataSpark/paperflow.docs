@@ -1,60 +1,38 @@
 ---
 title: "Decision records"
-description: "The decisions that shaped Paperflow, grouped by topic, with a pointer to the full decision log in the product repository."
+description: "The standing decisions behind Paperflow, each one visible in the current CLI, Skills or repository rules."
 sidebar:
   order: 1
   label: "By topic"
 ---
 
-import { DECISIONS_URL } from "../../../../site.config.mjs"
+import { DESIGN_DOCS_URL, NODE_MIN_VERSION, PACKAGE_NAME, PACKAGE_PUBLISHED } from "../../../../site.config.mjs"
 
-The full log, with the reasons, the changes to the research structure spec and the open items, is <a href={DECISIONS_URL}>`docs/decisions.md`</a> in the product repository. This page groups the decisions by topic. Where the two disagree, the log is right.
-
-The log uses three words. **Decided** means the project owner said so explicitly. **Proposed** means it was suggested and must be confirmed before implementation. **Implemented, to confirm** means the implementation had to fix a detail the spec left open. At the time of the log (2026-12-20) none is in the last two states.
+This page lists the decisions that hold today, each one checkable in the current CLI, the Skills or the rules of the product repository. The product repository no longer keeps a separate decision log. Its design documents are in the <a href={DESIGN_DOCS_URL}>`docs/` folder</a>, where the use cases end with expectation checks that must stay true of the product. Where this page and the product repository disagree, the repository is right.
 
 ## Scope
 
-| Decision | Summary |
-| --- | --- |
-| D1 | The CLI is written in TypeScript, with a matching set of Skills |
-| D2 | The CLI does not build products |
-| D12 | The CLI does not compute or judge conclusions |
-| D4 | Rendering moves out of Paperflow |
+- **Paperflow checks, it does not decide.** The CLI validates structure, hashes and references, manages links and generates overviews. It never builds a product and never computes or judges a verdict.
+- **Rendering is left to other tools.** The one drawing the CLI makes is the study overview SVG.
 
 ## Data and structure
 
-| Decision | Summary |
-| --- | --- |
-| D3 | Data format is free: a strict fixed core, a free payload and an optional convention |
-| D11 | Cell references use `@` between key and column: `{{cell:P-003#key@column}}` |
-| D13 | A decision rule carries a freeze hash, written by the `freeze` command |
-| D14 | A hypothesis verdict has six values, one more than the spec: `not_supported` |
-| D16 | Verifying a source and freezing a rule are open to LLMs, but the actor must be recorded |
-| D17, D18 | The CLI generates the study overview and relationship graphs, and the overview diagram is a product of the study |
-| D24, D28 | Cited PDFs and web snapshots are stored when they can be. A web source may be link-only, with a warning, and cannot be verified |
+- **The data format is free.** The core is strict: directories, IDs, metadata, references, hashes, status and `limits`. Files under `raw/`, `derived/` and a product's outputs are registered by path and hash. The conventions for columns, keys and cell references are checked only when declared, and never used to compute a conclusion.
+- **Cell references use `@` between the key and the column:** `{{cell:P-003#key@column}}`.
+- **The decision rule is frozen before the data exists,** and a freeze writes a hash of the rule content. Changing a frozen rule needs a version bump and a `changes` entry.
+- **A verdict is a record with six values:** `untested`, `inconclusive`, `supported`, `refuted`, `mixed` and `not_supported`. The CLI checks that the record is complete and that its evidence exists.
+- **Verifying a source and freezing a rule are open to LLMs.** The actor is always recorded, and the tool warns when one actor did all three steps.
+- **A web source may be link-only.** It needs a URL and an access date, reports a warning and cannot be marked verified.
+- **The overview diagram is a product of the study,** so it has an envelope, limits and hashes like any other product.
+- **IDs are never reused.** An object is retired, not deleted.
 
-## Distribution and tooling
+## Tooling and repositories
 
-| Decision | Summary |
-| --- | --- |
-| D5, D6 | Runtime is Node, published to npm, `npx` is supported, and there is no single-file binary |
-| D20 | The npm package name is `@neu-dataspark/paperflow`, because the unscoped name is taken by an unrelated package |
-| D22 | Minimum Node version is 22 |
-| D7, D9 | pnpm and Vite Plus; no semicolons and `printWidth: 200` |
-| D21, D26 | `yaml` and `zod` for parsing and schemas; `commander` for the command line |
-| D25 | Skills do not name a CLI version |
-
-## Repositories and language
-
-| Decision | Summary |
-| --- | --- |
-| D8 | Licence Apache-2.0, copyright NEU DataSpark |
-| D10 | The example study is in `paperflow-demo`; test fixtures are in the Paperflow repository |
-| D19 | All repository content is in English |
-| D23 | The decision log and the code are authoritative over the spec copy |
-
-## Still open
-
-- The `@neu-dataspark` npm scope is not registered yet. It must be before the first publish.
-- Where the study root directory lives, the numbering range and privacy are open items from the spec.
-- Whether `pnpm install --frozen-lockfile` reproduces the lockfile through the intranet npm mirror has not been verified.
+- **Output is deterministic and machine-readable.** Objects are sorted by ID, there are no timestamps, every command supports `--json`, and every issue has a stable code.
+- **Exit codes are a contract:** `0`, `1` for validation errors, `2` for usage errors and `3` for internal errors.
+- **Node {NODE_MIN_VERSION} or later.** The package name is <code>{PACKAGE_NAME}</code> and the command is `paperflow`. {PACKAGE_PUBLISHED ? "It is published on npm." : "It is not published on npm yet."}
+- **pnpm and Vite Plus,** with no semicolons and a print width of 200.
+- **The Skills and the CLI are released together,** so a Skill never names a CLI version.
+- **The example study is the separate `paperflow-demo` repository.** Test fixtures with deliberate mistakes are in the product repository.
+- **Licence Apache-2.0,** copyright NEU DataSpark.
+- **Everything in the product repository is in English.**
