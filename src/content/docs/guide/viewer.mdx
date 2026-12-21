@@ -1,0 +1,70 @@
+---
+title: "Viewing a study in a browser"
+description: "Run Paperflow Viewer in a throwaway Docker or Podman container with paperflow viewer, and keep, update or remove the pulled image."
+sidebar:
+  order: 6
+---
+
+import { VIEWER_REPO_URL } from "../../../../site.config.mjs"
+
+`paperflow viewer` shows a study as a documentation site in your browser. It runs the Paperflow Viewer image (<a href={VIEWER_REPO_URL}>source</a>) in a container that lives only as long as the command: when you stop it, the container is deleted and the pulled image stays on your machine. The viewer arranges what the records say and judges nothing, and the command never writes to the study.
+
+You need Docker or Podman. You do not need Node, Astro or any other setup for the site itself.
+
+## Start it
+
+```sh
+paperflow viewer path/to/study
+```
+
+The command prints the address and stays in the foreground:
+
+```text
+Paperflow Viewer on http://localhost:8080 (docker, ghcr.io/neu-dataspark/paperflow-viewer:edge). Press Ctrl+C to stop ...
+```
+
+Open the address. While the command runs the site follows the study: a hypothesis, dataset or product that is added, edited or removed shows up in the menu and on its page without a restart. Press `Ctrl+C` to stop. The container is deleted and the image is kept, so the next start does not download it again.
+
+The address is reachable from this machine only. Use `--port <n>` to change the port, which is `8080` by default. A study folder is optional: without `STUDY.yaml` the command warns, and the site says that no study is attached.
+
+Under the hood the command runs the container program with `run --rm --init`, the study mounted read-only at `/study`, and the name `paperflow-viewer-<port>`. If you started the viewer in the background, stop it with `docker stop paperflow-viewer-8080` (or `podman stop ...`); the container is deleted as well.
+
+## Docker or Podman
+
+The command uses the first of Docker and Podman whose `info` command works, so a stopped Docker daemon is skipped. To choose, pass `--runtime docker` or `--runtime podman`, or set `PAPERFLOW_CONTAINER_RUNTIME`.
+
+The two programs keep separate image stores. A pull with Docker does not make the image available to Podman, and each keeps its own record of when it last pulled. The container is started with SELinux labelling switched off, so the read-only mount of the study also works on hosts that enforce SELinux, without relabelling the study folder.
+
+## When the image is pulled
+
+| Situation at start | What happens |
+| --- | --- |
+| The image is not on this machine | It is pulled. If the pull fails, the command stops with exit code `3` |
+| The image is there and was pulled less than a day ago | It is used as it is |
+| The image is there and the last pull is more than a day old, or no pull was recorded | The command tries to pull again. If that fails, for example offline, it warns and uses the local image |
+
+`--no-update` skips the refresh of an image that is already there. The time of the last pull is kept in `$XDG_STATE_HOME/paperflow/viewer.json` (by default `~/.local/state/paperflow/viewer.json`), outside the study, per container program and image.
+
+The default image is `ghcr.io/neu-dataspark/paperflow-viewer:edge`, which follows the `main` branch of the viewer repository. Use `--image <ref>` or `PAPERFLOW_VIEWER_IMAGE` to run another tag or an image you built yourself.
+
+:::note
+If a pull is refused as unauthorized, the image is not available to your account yet. Build it from the viewer repository, as its README describes, and start the viewer with `--image <name-you-built>`.
+:::
+
+## Manage the image
+
+| Command | What it does |
+| --- | --- |
+| `paperflow viewer status` | Shows the runtime, the image, whether it is pulled, when it was last pulled and whether the next start will refresh it |
+| `paperflow viewer update` | Pulls the image now and records the time |
+| `paperflow viewer remove` | Deletes the image and forgets when it was pulled. Nothing happens if it is not pulled |
+
+Each takes `--runtime`, `--image` and `--json`. The next `paperflow viewer` after a `remove` pulls the image again. A study folder that is named `update`, `remove` or `status` is written `./update`.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | The viewer was stopped normally, or the image command worked |
+| `2` | A wrong port, a folder that does not exist, or an unknown runtime name |
+| `3` | No container program works, the image cannot be pulled and is not on this machine, or the container program failed |

@@ -18,7 +18,7 @@ paperflow readme --out-dir overview
 
 `status` shows the recorded verdicts, the stale products and the objects that need attention: stale, orphaned, unused, unverified, link-only, without a verdict, with partial evidence or with a rule frozen late. `readme` writes `README.md`, a study overview with tables of hypotheses, datasets, products, rules, sources and report sections, and `graph.mmd`, the complete relationship graph.
 
-`paperflow graph --format svg` draws the main lineage from left to right: sources, hypotheses, data, products and the result. Hypotheses are coloured by their recorded verdict.
+Paperflow Viewer draws the main lineage from left to right: sources, hypotheses, data, products and the result. Hypotheses are coloured by their recorded verdict, and hovering a node lights up everything it depends on and everything that depends on it. The viewer draws this from the records and keeps nothing in the study. Run it with `paperflow viewer` (see [Viewing a study in a browser](/guide/viewer/)). `paperflow graph --format svg` draws the same kind of diagram on request.
 
 ## Follow a number back to its evidence
 

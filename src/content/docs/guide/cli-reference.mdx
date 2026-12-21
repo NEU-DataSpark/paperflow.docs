@@ -2,7 +2,7 @@
 title: "CLI reference"
 description: "Every paperflow command, the --json output shape and the exit codes."
 sidebar:
-  order: 6
+  order: 7
 ---
 
 import { DESIGN_DOCS_URL } from "../../../../site.config.mjs"
@@ -58,12 +58,23 @@ Every command supports `--json`. Output is deterministic: objects are sorted by 
 | `trace <target> [study-dir]` | Trace an object or a cell (`P-001#key@column`) back to its products, data, rules, hypotheses and sources |
 | `impact <id> [study-dir]` | Show what a change to an object affects |
 
+### View in a browser
+
+| Command | What it does |
+| --- | --- |
+| `viewer [study-dir]` | Run Paperflow Viewer in a throwaway Docker or Podman container until you stop it. Options: `--port`, `--no-update`, `--runtime`, `--image` |
+| `viewer update` | Pull the viewer image now |
+| `viewer remove` | Delete the pulled viewer image and forget when it was pulled |
+| `viewer status` | Show whether the image is pulled, when it was last pulled and whether the next start refreshes it |
+
+The container is deleted when the viewer stops and the image is kept. A pulled image that is more than a day old is refreshed on the next start. See [Viewing a study in a browser](/guide/viewer/).
+
 ### Generate
 
 | Command | What it does |
 | --- | --- |
 | `readme [study-dir]` | Write the study overview `README.md` and `graph.mmd` into a folder (`--out-dir`). `--check` compares instead of writing, for CI |
-| `graph [study-dir]` | Draw the relationship graph as an SVG overview or as Mermaid (`--format svg\|mermaid`, `--out <file>`). `--check` compares instead of writing |
+| `graph [study-dir]` | Draw the relationship graph as an SVG overview or as Mermaid (`--format svg\|mermaid`, `--out <file>`). `--check` (needs `--out`) compares instead of writing. Optional: a study does not need to keep the image |
 
 The generated text is always English and does not change with the study's language. Both commands read only object metadata, never the contents of products.
 

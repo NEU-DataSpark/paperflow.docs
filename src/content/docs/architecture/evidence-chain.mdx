@@ -47,4 +47,4 @@ Stale products are reported as `W-STALE` and listed by `status`. Parameters and 
 
 ## The overview diagram is a product
 
-`paperflow graph --format svg` draws the study from left to right: sources, hypotheses, data, products and the result. The diagram is itself registered as a product of the study (`kind: study-overview`), so it has an envelope, limits and hashes like any other. `paperflow graph --check` regenerates it and compares it byte by byte, which is how a CI job confirms it is up to date.
+`paperflow graph --format svg` draws the study from left to right: sources, hypotheses, data, products and the result. The diagram is not a product of the study and nothing in the study depends on it: it is drawn from the records on request, and a viewer draws its own. With `--out <file>`, `paperflow graph --check` regenerates it and compares it byte by byte, for a study that chooses to keep the file.
