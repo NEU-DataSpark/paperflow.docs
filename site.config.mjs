@@ -10,11 +10,12 @@ export const WORKERS_DEV_HOST = ""
 // The product repository (CLI and Skills): source and issues. Pages import these instead of writing the address.
 export const REPO_URL = "https://github.com/NEU-DataSpark/paperflow"
 export const ISSUES_URL = "https://github.com/NEU-DataSpark/paperflow/issues"
-// Product design documents: the folder README and the use cases (UC-1 Reader, UC-2 Driver, UC-3 Author).
+// Product design documents: the folder README and the use cases (UC-1 Reader, UC-2 Driver, UC-3 Author, UC-4 Coordinator).
 export const DESIGN_DOCS_URL = "https://github.com/NEU-DataSpark/paperflow/tree/main/docs"
 export const USE_CASE_READER_URL = "https://github.com/NEU-DataSpark/paperflow/blob/main/docs/use-cases/uc-1-reader.md"
 export const USE_CASE_DRIVER_URL = "https://github.com/NEU-DataSpark/paperflow/blob/main/docs/use-cases/uc-2-driver.md"
 export const USE_CASE_AUTHOR_URL = "https://github.com/NEU-DataSpark/paperflow/blob/main/docs/use-cases/uc-3-author.md"
+export const USE_CASE_TEAM_URL = "https://github.com/NEU-DataSpark/paperflow/blob/main/docs/use-cases/uc-4-team.md"
 export const SKILLS_URL = "https://github.com/NEU-DataSpark/paperflow/tree/main/skills/paperflow"
 // The example study (and the example paper under papers/) that Paperflow validates in its tests.
 export const DEMO_REPO_URL = "https://github.com/NEU-DataSpark/paperflow-demo"

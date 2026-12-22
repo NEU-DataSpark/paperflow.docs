@@ -2,7 +2,7 @@
 title: "CLI reference"
 description: "Every paperflow command, the --json output shape and the exit codes."
 sidebar:
-  order: 9
+  order: 10
 ---
 
 import { DESIGN_DOCS_URL } from "../../../../site.config.mjs"
@@ -33,11 +33,12 @@ Every command supports `--json`. Output is deterministic: objects are sorted by 
 | `link <from> <to> [study-dir]` | Add a reference from the first object to the second |
 | `unlink <from> <to> [study-dir]` | Remove a reference |
 | `retire <id> [study-dir]` | Mark an object retired. Its ID is never reused. `--superseded-by` names the replacement |
-| `freeze <id> [study-dir]` | Freeze the decision rule of a hypothesis. Requires `--by` (`llm` or a person's name) |
+| `freeze <id> [study-dir]` | Freeze the decision rule of a hypothesis. Requires `--by` (`llm` or a person; with a team, the member ID) |
 | `manifest <dataset-id> [study-dir]` | Write the manifest of a dataset: every file under `raw/` and `derived/` with its SHA-256, and `dir_sha256` |
+| `assign <hypothesis> <stage> [study-dir]` | Assign a stage (`questions`, `rule`, `data`, `products`, `verdict` or `report`) of a hypothesis to a member in `PLAN.yaml`. Options: `--to` (required for a new assignment), `--start`, `--due`, `--started`, `--note`. Run again to change only the options given |
 | `seal <id> [study-dir]` | Fill in the hash fields of a product envelope, or the copy hashes of a source, from the files, datasets and rules they describe |
 
-`new`, `link`, `unlink`, `retire` and `freeze` edit only the field they own and keep comments and layout. `manifest` and `seal` only read files and fill in hash fields; they produce no content.
+`new`, `link`, `unlink`, `retire`, `freeze` and `assign` edit only the field they own and keep comments and layout. `manifest` and `seal` only read files and fill in hash fields; they produce no content.
 
 A reference is written in the object that owns it, so `link` takes the owner first. The pairs that exist:
 
@@ -71,6 +72,8 @@ A dataset does not name the hypothesis it serves any more (`link D-001 H-001` is
 | `used-by <id> [study-dir]` | Show what refers to an object |
 | `trace <target> [study-dir]` | Trace an object or a cell (`P-001#key@column`) back to its products, data, rules, hypotheses and sources |
 | `impact <id> [study-dir]` | Show what a change to an object affects |
+| `team [study-dir]` | List the members of the study's team and their periods |
+| `schedule [study-dir]` | List every stage of every hypothesis: assignee and planned days from `PLAN.yaml`, state, and who finished it on which day, read from the records. `--by <member>` keeps one member's stages. Never says a stage is overdue |
 
 ### Write a paper
 
@@ -104,7 +107,7 @@ The container is deleted when the viewer stops and the image is kept. A pulled i
 | Command | What it does |
 | --- | --- |
 | `readme [study-dir]` | Write the study overview `README.md` and `graph.mmd` into a folder (`--out-dir`). `--check` compares instead of writing, for CI |
-| `graph [study-dir]` | Draw the relationship graph as an SVG overview or as Mermaid (`--format svg\|mermaid`, `--out <file>`). `--check` (needs `--out`) compares instead of writing. Optional: a study does not need to keep the image |
+| `graph [study-dir]` | Draw the relationship graph as an SVG overview or as Mermaid, or a Mermaid gantt chart of the plan and the recorded work (`--format svg\|mermaid\|gantt`, `--out <file>`). `--check` (needs `--out`) compares instead of writing. Optional: a study does not need to keep the image |
 
 The generated text is always English and does not change with the study's language. Both commands read only object metadata, never the contents of products.
 

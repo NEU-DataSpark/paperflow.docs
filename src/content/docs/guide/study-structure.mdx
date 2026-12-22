@@ -10,7 +10,9 @@ import { SKILLS_URL } from "../../../../site.config.mjs"
 The root of a study holds `STUDY.yaml`. `paperflow init` creates the skeleton, and `paperflow new <kind>` allocates the next ID and writes a template that already passes `validate`.
 
 ```text
-STUDY.yaml                       name, title, schema_version, language, purpose
+STUDY.yaml                       name, title, schema_version, language, purpose; optional team: path to a shared TEAM.yaml
+TEAM.yaml                        optional: the team, when the study keeps its own (see Team and schedule)
+PLAN.yaml                        optional: who is assigned each stage of each hypothesis, and when
 sources/S-001/source.yaml        a reference; an optional stored copy sits next to it
 hypotheses/H-001.yaml            a hypothesis, its decision rule, its verdict
 questions/Q-001.yaml             one question a hypothesis is split into, and the data it needs
