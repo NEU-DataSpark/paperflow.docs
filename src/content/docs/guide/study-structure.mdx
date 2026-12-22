@@ -57,8 +57,30 @@ Use `paperflow link` and `paperflow unlink` to change a reference. They edit onl
 | --- | --- | --- |
 | Fixed core | Directories, IDs, metadata, references, hashes, status, `limits` | Strictly |
 | Free payload | `raw/`, `derived/` and product output files | Only the path and the hash are registered |
-| Optional convention | `kind`, `columns`, `key`, `{{cell:...}}` | Only when declared: columns exist, keys are unique, cited cells exist |
+| Optional convention | `kind`, `columns`, `key`, `charts`, `{{cell:...}}` | Only when declared: columns exist, keys are unique, cited cells exist, charts name declared columns of the right type |
 
 The data format is yours to choose, and Paperflow never uses these conventions to compute a conclusion.
+
+## Charts
+
+A product with `columns` can declare how its data is drawn in `charts`. A chart names columns of the product; it never holds a number of its own. The estimate, its interval bounds and any effect size are columns the build wrote, and the threshold of a decision rule is a reference line at the value the rule states.
+
+```jsonc
+"charts": [
+  {
+    "id": "wer-by-speed",
+    "type": "line", // line, scatter, bar, dumbbell or bubble
+    "intent": "trend", // trend, comparison, paired, tradeoff, distribution, relation or composition
+    "title": "Relative WER increase by speed factor",
+    "alt": "Line of the relative WER increase at each speed; it crosses the +10% limit between 1.25x and 1.5x.",
+    "x": { "column": "speed", "scale": "linear" },
+    "y": [{ "column": "wer_rel_increase", "low": "wer_rel_low", "high": "wer_rel_high" }],
+    "interval": "95% bootstrap CI over recordings",
+    "references": [{ "axis": "y", "value": 0.1, "label": "H-001 limit +10%" }]
+  }
+]
+```
+
+Choose the form from the shape of the question: a line over an ordered setting, a dumbbell for two values per unit, a scatter for a trade-off, bars only for a few named groups. A report section shows one chart with the block `{product: P-001, as: chart, chart: wer-by-speed}`. The `analyze-data` Skill walks through the choice of method, interval and chart; `E-CHART` lists what `paperflow validate` checks. The viewer draws the charts with Chart.js.
 
 Every field of every object is described in `references/study-layout.md` in the <a href={SKILLS_URL}>Skills folder</a>.

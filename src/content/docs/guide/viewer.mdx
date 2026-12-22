@@ -29,6 +29,10 @@ The address is reachable from this machine only. Use `--port <n>` to change the 
 
 Under the hood the command runs the container program with `run --rm --init`, the study mounted read-only at `/study`, and the name `paperflow-viewer-<port>`. If you started the viewer in the background, stop it with `docker stop paperflow-viewer-8080` (or `podman stop ...`); the container is deleted as well.
 
+## Charts
+
+A product page draws the charts the product declares in `charts` (see [The study structure](/guide/study-structure/#charts)) with Chart.js: lines, scatters, bars, dumbbells and bubbles, recorded intervals as bands or whiskers, and reference lines such as the threshold of a decision rule. Hover a point to read the recorded cell. A table that declares no chart gets default charts from the shape of its table (lines over a numeric key, bars over names), marked as defaults. A report block `{as: chart, chart: <id>}` shows that chart in the report. The charts place recorded values and compute nothing.
+
 ## Docker or Podman
 
 The command uses the first of Docker and Podman whose `info` command works, so a stopped Docker daemon is skipped. To choose, pass `--runtime docker` or `--runtime podman`, or set `PAPERFLOW_CONTAINER_RUNTIME`.
