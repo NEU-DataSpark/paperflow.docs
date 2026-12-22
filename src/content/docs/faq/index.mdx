@@ -10,7 +10,7 @@ import { PACKAGE_NAME, PACKAGE_PUBLISHED, NODE_MIN_VERSION } from "../../../../s
 
 ## Does Paperflow tell me whether my conclusion is right?
 
-No. The CLI checks structure, format and completeness, and that every reference, hash and quote holds. A verdict is written by an LLM or a person as a record, and the CLI checks that the record is complete and that the evidence it cites exists. It never recomputes the verdict.
+No. The CLI checks structure, format and completeness, and that every reference, hash and quote holds. A verdict is written as a record under the team member who judged it, and the CLI checks that the record is complete and that the evidence it cites exists. It never recomputes the verdict.
 
 ## Does Paperflow run my analysis or build my tables?
 
@@ -20,9 +20,9 @@ No. How a product is made and what format its data has are up to you. The produc
 
 Any. Files under `raw/`, `derived/` and a product's outputs are registered by path and hash. If you declare columns and a key for a table, Paperflow checks that the columns exist and the keys are unique, so a report can cite a cell.
 
-## Why can an LLM verify a source and freeze a rule?
+## Who is recorded when an LLM does the work?
 
-Both are open to LLMs and to people, because the research chain is iterated by an LLM. The cost is that the actor must be recorded, and the tool warns when one actor performed all three steps (`W-SAME-ACTOR`). Have a different actor check at least one of them when it matters.
+The team member who did it with the LLM. Most of the research chain is iterated by an LLM or an agent, so naming the model says nothing about who is accountable. Every study has a team, and every actor field takes a member ID; `llm` is rejected like any other name that is not a member (`E-ACTOR`). One member may verify a source, freeze the rule and judge the verdict.
 
 ## What happens if I change a rule after freezing it?
 

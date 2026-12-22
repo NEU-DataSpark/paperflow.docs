@@ -35,8 +35,8 @@ The person who turns finished studies into a paper is the Author. <a href={USE_C
 
 ## Hard rules the Skills enforce
 
-- The tool never computes a verdict. A verdict is a record written by whoever judged, with `judged_by` set to `llm` or a person's name.
-- The actor is always recorded: `drafted_by`, `verified.by`, `decision_rule.frozen_by` and `verdict.judged_by` take `llm` or a person's name.
+- The tool never computes a verdict. A verdict is a record written by whoever judged, with `judged_by` set to the member ID of whoever judged.
+- The actor is always recorded: `drafted_by`, `verified.by`, `decision_rule.frozen_by` and `verdict.judged_by` take the member ID of whoever did the step, never a model name. A step an agent does for a person is recorded under that person.
 - An issue is never fixed by loosening the truth. A rule that changed after it was frozen needs a version bump and a `changes` entry; a quote that is not in the stored text is a wrong claim, not a wrong quote.
 - IDs are never reused. Retire an object instead of deleting it.
 - Everything written into a study is in the study's language (`language` in `STUDY.yaml`). The tool's own output is English.

@@ -81,7 +81,7 @@ export const STAGES: CycleItem[] = [
       cli: "`freeze` records a hash. A later change needs a higher `version` and a change entry (`E-RULE-FROZEN`), and a rule frozen after the data shows `W-RULE-LATE`.",
     },
     prevents: "A standard set after the result. Once the rule is frozen, the data cannot move it without leaving a trace.",
-    commands: ["paperflow freeze H-001 --by llm"],
+    commands: ["paperflow freeze H-001 --by kun-yu"],
     skill: "draft-hypothesis",
   },
   {

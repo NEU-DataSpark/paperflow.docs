@@ -7,7 +7,7 @@ sidebar:
 
 import { DEMO_REPO_URL, USE_CASE_TEAM_URL } from "../../../../site.config.mjs"
 
-A study records who did each step: who drafted a hypothesis, froze its rule, collected the data, built a product, judged the verdict and wrote the report. When several people share the work, Paperflow can also say who is in the team, for which period, and who is planned to do which stage by when. All of it is optional: a study without a team works exactly as before.
+A study records who did each step: who drafted a hypothesis, froze its rule, collected the data, built a product, judged the verdict and wrote the report. Every study has a team, and every one of those steps is recorded under the member who did it, never under a model: work done with an LLM or an agent is recorded under the member who did it with the agent. Paperflow can also say who is planned to do which stage by when.
 
 The person who shares the work is the Coordinator. <a href={USE_CASE_TEAM_URL}>Use case UC-4</a> in the product repository describes the flow with the real commands and its expectation checks.
 
@@ -27,14 +27,12 @@ The demo study keeps its team in `team/TEAM.yaml` and names it with `team: team/
 schema_version: "1.0"
 name: associativity-demo
 members:
-  - {id: ada, name: Ada Example, role: driver, from: 2026-12-01}
-  - {id: ben, name: Ben Example, role: reviewer, from: 2026-12-01, to: 2027-03-31}
-  - {id: cai, name: Cai Example, role: data, from: 2026-12-01, to: 2026-12-20}
+  - {id: kun-yu, name: Kun Yu, role: driver, from: 2026-12-01}
 ```
 
-Every member has an ID, a name and a period: `from` is the first day and `to` the last; a member still in the team has no `to`. The file holds names, roles and periods only, never e-mail addresses or accounts.
+Every member has an ID, a name and a period: `from` is the first day and `to` the last; a member still in the team has no `to`. The file holds names, roles and periods only, never e-mail addresses or accounts. `paperflow init --member <id> --member-name <name>` writes it with the first member when it creates a study. A study without a team is an error (`E-NO-TEAM`), and `new`, `freeze` and `assign` refuse to record an actor in it.
 
-With a team, every actor in the study must be a member ID, `llm` or `llm-draft`. That covers the fields that already existed (`drafted_by`, `verified.by`, `decision_rule.frozen_by`, `verdict.judged_by`) and the ones added for the schedule: `collected_by` on a dataset, `built_by` in a product envelope and `written_by` with `written_at` on a report section. A name that is not in the team is an error (`E-ACTOR`); an act dated outside the member's period is a warning (`W-ACTOR-PERIOD`).
+Every actor in the study must be a member ID; there are no reserved actors, so `llm` is an error like any other name that is not a member. That covers the fields that already existed (`drafted_by`, `verified.by`, `decision_rule.frozen_by`, `verdict.judged_by`) and the ones added for the schedule: `collected_by` on a dataset, `built_by` in a product envelope and `written_by` with `written_at` on a report section. A name that is not in the team is an error (`E-ACTOR`); an act dated outside the member's period is a warning (`W-ACTOR-PERIOD`).
 
 `paperflow viewer` also mounts a shared team file read-only, so the viewer sees the same members as the CLI.
 
@@ -43,25 +41,25 @@ With a team, every actor in the study must be a member ID, `llm` or `llm-draft`.
 Who is assigned a stage, and when it is planned, lives in `PLAN.yaml`, apart from the research records. Reassigning work therefore never changes a hypothesis, and a paper that relies on the study does not see it as a change.
 
 ```bash
-paperflow assign H-005 rule --to ada --start 2026-12-18 --due 2026-12-19
+paperflow assign H-005 rule --to kun-yu --start 2026-12-18 --due 2026-12-19
 paperflow assign H-005 rule --started 2026-12-18
 ```
 
 The stages are those of `paperflow status`: `questions`, `rule`, `data`, `products`, `verdict` and `report`. Running `assign` again for the same stage changes only the options given. A member who is not in the team is refused.
 
-With a team, the stage a hypothesis is at must have an assignee: when a hypothesis reaches a new stage, `validate` reports `E-UNASSIGNED` until someone takes it. Finished stages and stages still to come may be assigned ahead or left open, and a study without a team is not checked.
+The stage a hypothesis is at must have an assignee: when a hypothesis reaches a new stage, `validate` reports `E-UNASSIGNED` until someone takes it. Finished stages and stages still to come may be assigned ahead or left open.
 
 ## Reading the schedule
 
 Who finished a stage, and when, is read from the records of that stage, never typed twice. `paperflow status` adds the assignee and due day to each stage line. `paperflow schedule` lists every stage of every hypothesis:
 
 ```text
-$ paperflow schedule --by ben
-Schedule of associativity for ben (team team/TEAM.yaml, 3 members)
+$ paperflow schedule --by kun-yu
+Schedule of associativity for kun-yu (team team/TEAM.yaml, 1 member)
 ...
 H-005  Control: 64-bit floating-point addition fails exact associativity, but only at rounding level
-  verdict    finished  assigned ben  planned 2026-12-20 to 2026-12-21  started 2026-12-20  done by llm on 2026-12-20
-  report     finished  assigned ben  planned 2026-12-20 to 2026-12-22  done (no actor or day recorded)
+  verdict    finished  assigned kun-yu  planned 2026-12-20 to 2026-12-21  started 2026-12-20  done by kun-yu on 2026-12-20
+  report     finished  assigned kun-yu  planned 2026-12-20 to 2026-12-22  done (no actor or day recorded)
 ```
 
 `paperflow graph --format gantt --out schedule.mmd` writes the same as a Mermaid gantt chart: a bar for each planned period, and a bar from `started` (or a milestone on the day it finished) for the recorded work. The <a href={DEMO_REPO_URL}>demo repository</a> keeps one as `expected/schedule.mmd` and checks it in CI with `--check`.
@@ -74,11 +72,11 @@ Whether a stage is overdue depends on today's date, and Paperflow's output must 
 
 | Code | Meaning |
 | --- | --- |
-| `E-TEAM` | The named team file is missing, or a member is declared twice, is `llm` or `llm-draft`, or leaves before joining |
-| `E-ACTOR` | With a team, an actor or an assignee is not a member, `llm` or `llm-draft` |
-| `E-UNASSIGNED` | With a team, the stage a hypothesis is at is assigned to nobody |
+| `E-NO-TEAM` | The study has no team: no `TEAM.yaml` in its root and no `team:` in `STUDY.yaml` |
+| `E-TEAM` | The named team file is missing, or a member is declared twice or leaves before joining |
+| `E-ACTOR` | An actor or an assignee is not a member, for example `llm` or a free name |
+| `E-UNASSIGNED` | The stage a hypothesis is at is assigned to nobody |
 | `E-PLAN` | An assignment names a missing hypothesis, repeats a stage, or is due before it starts |
 | `W-ACTOR-PERIOD` | A recorded act or a planned day falls outside the member's period |
-| `W-NO-TEAM` | The plan assigns work but the study has no team |
 
 The causes and fixes are on the [Issue codes](/guide/issue-codes/) page.

@@ -73,7 +73,7 @@ After a turn of the loop, each of the colleague's questions has an answer that i
 | Where did the third bitrate go? | `paperflow status`: a question with no data or no product (`W-Q-NO-DATA`, `W-Q-NO-PRODUCT`), and a hypothesis with no verdict |
 | Which conclusions change if a recording is broken? | `paperflow impact D-001` lists everything that depends on the dataset |
 
-The study itself is a folder of small linked files: sources `S-`, hypotheses `H-`, questions `Q-`, datasets `D-`, products `P-` and report sections `R-`, each in a fixed place with a numbered ID. Each hypothesis carries a verdict with one of six values, written by a named person or `llm` against a rule frozen before the data. See [Study structure](/guide/study-structure/).
+The study itself is a folder of small linked files: sources `S-`, hypotheses `H-`, questions `Q-`, datasets `D-`, products `P-` and report sections `R-`, each in a fixed place with a numbered ID. Each hypothesis carries a verdict with one of six values, written under the team member who judged it against a rule frozen before the data. See [Study structure](/guide/study-structure/).
 
 ## Two tools, one record
 
@@ -85,7 +85,7 @@ The study itself is a folder of small linked files: sources `S-`, hypotheses `H-
 | What you need | Node {NODE_MIN_VERSION} or later | Docker or Podman. `paperflow viewer` starts it |
 | Source | <a href={REPO_URL}>paperflow</a> | <a href={VIEWER_REPO_URL}>paperflow-viewer</a> |
 
-This boundary matters most. Whether a conclusion holds is judged by an LLM or a researcher, and recorded as the hypothesis's verdict together with who judged it. Paperflow only checks that the record is complete and that the evidence it cites exists. See [the evidence chain](/architecture/evidence-chain/).
+This boundary matters most. Whether a conclusion holds is judged by a researcher, with or without an LLM, and recorded as the hypothesis's verdict together with the team member who judged it. Paperflow only checks that the record is complete and that the evidence it cites exists. See [the evidence chain](/architecture/evidence-chain/).
 
 ## How to use it
 
@@ -103,7 +103,7 @@ This boundary matters most. Whether a conclusion holds is judged by an LLM or a 
 
 ```sh
 paperflow init my-study --name my-study --title "My study" --purpose "The question to answer"
-paperflow freeze H-001 --by llm     # freeze the decision rule before the data exists
+paperflow freeze H-001 --by kun-yu  # freeze the decision rule before the data exists
 paperflow validate --json           # after every change
 paperflow status                    # what still needs attention
 paperflow trace "P-001#key@column"  # where a number comes from

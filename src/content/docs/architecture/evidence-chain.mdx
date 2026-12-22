@@ -27,7 +27,7 @@ sources  ->  hypotheses  ->  questions  ->  datasets  ->  products  ->  report s
 A hypothesis carries a decision rule: the list of its questions, and tests on named products, each test belonging to one question, and the conditions under which the hypothesis counts as supported or refuted. The rule is frozen before the data exists.
 
 - Freezing the rule freezes the split: the list of questions is part of the hashed content, so adding, dropping or replacing a question after the freeze needs a `version` bump and a `changes` entry like any other change.
-- `paperflow freeze H-001 --by llm` writes a SHA-256 of the rule content, canonicalised with RFC 8785 (JCS), excluding the hash itself and the actor.
+- `paperflow freeze H-001 --by kun-yu` writes a SHA-256 of the rule content, canonicalised with RFC 8785 (JCS), excluding the hash itself and the actor.
 - The validator recomputes the hash. A difference with no `version` bump and no `changes` entry is `E-RULE-FROZEN`.
 - A rule frozen after the data was collected is not an error, but it is reported as `W-RULE-LATE` and should be stated in the verdict reasons. Do not backdate `frozen_at`.
 
@@ -35,7 +35,7 @@ A hypothesis carries a decision rule: the list of its questions, and tests on na
 
 A hypothesis verdict has one of six values: `untested`, `inconclusive`, `supported`, `refuted`, `mixed` and `not_supported`. It is a vocabulary for records, not something the CLI computes. A verdict names who judged it, when, which products it relies on and why. The CLI checks the format, that the reasons are not empty, and that the evidence exists and is a product (`E-VERDICT`). A `supported` or `refuted` verdict that cites a product which is not `ok`, or which is stale, is reported as `W-EVIDENCE-PARTIAL`.
 
-Both an LLM and a person may verify a source and freeze a rule. The actor must be recorded, and `W-SAME-ACTOR` points out when one actor did all three steps.
+Every step is recorded under a member of the study's team, also when an LLM or an agent did the work for that member. One member may verify a source, freeze the rule and judge the verdict; the tool does not ask for a second person.
 
 ## Staleness
 

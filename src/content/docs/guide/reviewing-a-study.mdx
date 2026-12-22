@@ -48,4 +48,4 @@ paperflow verify
 
 ## What a reviewer should read in a verdict
 
-A verdict record has a status, who judged it, when, which products it relies on, and the reasons. The tool checks that the record is complete and that the products it cites exist. It does not tell you whether the judgment is right, so read the reasons against the frozen rule. Two warnings are worth attention: `W-RULE-LATE` (the rule was frozen after the data was collected) and `W-SAME-ACTOR` (the same actor verified the sources, froze the rule and judged the verdict). See [issue codes](/guide/issue-codes/).
+A verdict record has a status, who judged it, when, which products it relies on, and the reasons. The tool checks that the record is complete and that the products it cites exist. It does not tell you whether the judgment is right, so read the reasons against the frozen rule. Check who judged it (a member of the study's team; one member may have verified the sources, frozen the rule and judged the verdict, and the tool does not warn about that), and watch for `W-RULE-LATE` (the rule was frozen after the data was collected). See [issue codes](/guide/issue-codes/).
