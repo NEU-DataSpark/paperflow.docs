@@ -1,0 +1,36 @@
+---
+// A link in the page text that selects a stage of the Paperflow cycle. Without JavaScript it jumps to that stage in the list.
+import { ALL_ITEMS } from "./cycle.ts"
+
+interface Props {
+  to: string
+}
+const { to } = Astro.props
+const item = ALL_ITEMS.find((entry) => entry.id === to)
+if (!item) throw new Error(`CycleLink: no cycle item "${to}"`)
+---
+
+<a class="pf-cycle-link" href={`#cycle-${item.id}`} data-cycle-goto={item.id}><slot>{item.name}</slot></a>
+
+<style>
+  .pf-cycle-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    white-space: nowrap;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--sl-color-white);
+    border-bottom: 1px dashed currentColor;
+  }
+  .pf-cycle-link::before {
+    content: "";
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+  }
+  .pf-cycle-link:hover {
+    border-bottom-style: solid;
+  }
+</style>

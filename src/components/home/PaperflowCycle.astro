@@ -1,0 +1,996 @@
+---
+// The Paperflow cycle, drawn as three lanes around a gate: the person decides (outer ring), the LLM works (middle ring)
+// and Paperflow checks (inner ring). Without JavaScript the panel is a plain list of every stage, so nothing is hidden.
+import { ALL_ITEMS, LANES, OUTSIDE, STAGES, type CycleItem } from "./cycle.ts"
+
+const CX = 400
+const CY = 350
+const RING = { person: 238, llm: 206, cli: 174 } as const
+const TRACK = 274
+const STEP = 360 / STAGES.length
+const START = 180 // stage 1 sits at nine o'clock, so the report and the presentation sit at the bottom, above the satellites
+const FREEZE_AFTER = STAGES.findIndex((stage) => stage.id === "rule")
+
+const rad = (deg: number) => (deg * Math.PI) / 180
+const point = (r: number, deg: number) => [CX + r * Math.cos(rad(deg)), CY + r * Math.sin(rad(deg))] as const
+const fmt = (n: number) => Number(n.toFixed(2))
+const arc = (r: number, from: number, to: number) => {
+  const [x0, y0] = point(r, from)
+  const [x1, y1] = point(r, to)
+  return `M${fmt(x0)} ${fmt(y0)}A${r} ${r} 0 0 1 ${fmt(x1)} ${fmt(y1)}`
+}
+const angleOf = (index: number) => START + index * STEP
+
+const stages = STAGES.map((stage, index) => {
+  const angle = angleOf(index)
+  const cos = Math.cos(rad(angle))
+  const sin = Math.sin(rad(angle))
+  const vertical = Math.abs(sin) > 0.8
+  const [nx, ny] = point(TRACK, angle)
+  const [lx, ly] = point(vertical ? 318 : 306, angle)
+  const anchor = vertical ? "middle" : cos > 0 ? "start" : "end"
+  return { ...stage, index, angle, nx, ny, lx, ly, anchor }
+})
+
+// Direction marks between stages, pointing clockwise. The gap after the rule holds the freeze mark instead.
+const chevrons = STAGES.map((_, index) => angleOf(index) + STEP / 2)
+  .filter((_, index) => index !== FREEZE_AFTER)
+  .map((angle) => {
+    const [x, y] = point(TRACK, angle)
+    return { x: fmt(x), y: fmt(y), rotate: fmt(angle + 90) }
+  })
+const freezeAngle = angleOf(FREEZE_AFTER) + STEP / 2
+const [fx0, fy0] = point(RING.cli - 20, freezeAngle)
+const [fx1, fy1] = point(TRACK + 8, freezeAngle)
+const [flx, fly] = point(330, freezeAngle)
+
+const viewerStage = stages.find((stage) => stage.id === "presentation")!
+const paperStage = stages.find((stage) => stage.id === "report")!
+const satellites = [
+  { item: OUTSIDE[0], x: viewerStage.lx - 200, from: viewerStage },
+  { item: OUTSIDE[1], x: paperStage.lx - 40, from: paperStage },
+]
+
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+const inline = (text: string) => escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>")
+
+const stepLabel = (item: CycleItem) => {
+  if (item.kind === "stage") return `Stage ${STAGES.indexOf(item) + 1} of ${STAGES.length}`
+  if (item.kind === "gate") return "At the centre, after every change"
+  return "Outside the loop, read-only"
+}
+const first = STAGES[0]
+---
+
+<figure class="pf-cycle not-content" id="paperflow-cycle" data-pf-cycle data-lens="roles" aria-labelledby="pf-cycle-caption">
+  <figcaption id="pf-cycle-caption" class="pf-cycle__caption">
+    <span>The Paperflow cycle.</span> Select a stage on the ring, or use the arrow keys. The three rings show who acts at each stage, and the centre is the check every change goes through.
+  </figcaption>
+
+  <div class="pf-cycle__stage">
+    <svg class="pf-cycle__svg" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" aria-labelledby="pf-cycle-svg-title">
+      <title id="pf-cycle-svg-title">The Paperflow cycle: ten stages around the validate gate, with Paperflow Viewer and the paper flow reading the study</title>
+
+      <g class="pf-legend" aria-hidden="true">
+        {
+          LANES.map((lane, index) => (
+            <g transform={`translate(24 ${32 + index * 26})`} data-lane-key={lane.id}>
+              <rect class={`pf-swatch pf-swatch--${lane.id}`} x="0" y="-9" width="26" height="12" rx="3" />
+              <text class="pf-legend__text" x="36" y="1">
+                {lane.label}
+              </text>
+            </g>
+          ))
+        }
+      </g>
+
+      <circle class="pf-track" cx={CX} cy={CY} r={TRACK} aria-hidden="true" />
+      {chevrons.map((c) => <path class="pf-chevron" d="M-4 -5 L3 0 L-4 5" transform={`translate(${c.x} ${c.y}) rotate(${c.rotate})`} aria-hidden="true" />)}
+
+      <g class="pf-freeze" aria-hidden="true">
+        <line x1={fmt(fx0)} y1={fmt(fy0)} x2={fmt(fx1)} y2={fmt(fy1)} />
+        <g transform={`translate(${fmt(flx)} ${fmt(fly)})`}>
+          <rect class="pf-freeze__body" x="-7" y="-2" width="14" height="11" rx="2" />
+          <path class="pf-freeze__shackle" d="M-4 -2 V-6 A4 4 0 0 1 4 -6 V-2" />
+          <text class="pf-freeze__text" x="14" y="2">rule frozen</text>
+          <text class="pf-freeze__text" x="14" y="17">before data</text>
+        </g>
+      </g>
+
+      <g class="pf-selection" data-pf-selection aria-hidden="true" style={`transform: rotate(${fmt(angleOf(0) + 90)}deg)`}>
+        <circle cx={CX} cy={CY - TRACK} r="25" />
+      </g>
+
+      <g role="tablist" aria-label="Stages of the Paperflow cycle" aria-orientation="horizontal" data-pf-tablist>
+        {
+          stages.map((stage) => (
+            <g
+              class="pf-tab pf-tab--stage"
+              role="tab"
+              id={`cycle-tab-${stage.id}`}
+              aria-controls={`cycle-${stage.id}`}
+              aria-selected={stage.id === first.id ? "true" : "false"}
+              aria-label={`Stage ${stage.index + 1}: ${stage.name}`}
+              tabindex={stage.id === first.id ? "0" : "-1"}
+              data-item={stage.id}
+              data-angle={stage.angle}
+            >
+              {LANES.map((lane) => (
+                <path class={`pf-arc pf-arc--${lane.id}`} d={arc(RING[lane.id], stage.angle - STEP / 2 + 2, stage.angle + STEP / 2 - 2)} />
+              ))}
+              <circle class="pf-node" cx={fmt(stage.nx)} cy={fmt(stage.ny)} r="17" />
+              <text class="pf-node__num" x={fmt(stage.nx)} y={fmt(stage.ny)}>
+                {stage.index + 1}
+              </text>
+              <text class="pf-label" x={fmt(stage.lx)} y={fmt(stage.ly)} text-anchor={stage.anchor}>
+                <tspan class="pf-label__long">{stage.name}</tspan>
+              </text>
+            </g>
+          ))
+        }
+
+        <g class="pf-tab pf-tab--gate" role="tab" id="cycle-tab-gate" aria-controls="cycle-gate" aria-selected="false" aria-label="The gate: paperflow validate" tabindex="-1" data-item="gate">
+          <circle class="pf-core" cx={CX} cy={CY} r="150" />
+          <circle class="pf-core__ring" data-pf-gate-ring cx={CX} cy={CY} r="138" />
+          <text class="pf-core__step" x={CX} y={CY - 52} data-pf-center-step>
+            {stepLabel(first)}
+          </text>
+          <text class="pf-core__name" x={CX} y={CY - 6} data-pf-center-name>
+            {first.name}
+          </text>
+          <text class="pf-core__hint" x={CX} y={CY + 42}>after every change</text>
+          <rect class="pf-core__pill" x={CX - 92} y={CY + 58} width="184" height="34" rx="17" />
+          <text class="pf-core__cmd" x={CX} y={CY + 76}>paperflow validate</text>
+        </g>
+
+        {
+          satellites.map(({ item, x, from }) => (
+            <g class="pf-tab pf-tab--outside" role="tab" id={`cycle-tab-${item.id}`} aria-controls={`cycle-${item.id}`} aria-selected="false" aria-label={`${item.name}, outside the loop, read-only`} tabindex="-1" data-item={item.id}>
+              <line class="pf-tether" x1={fmt(from.lx)} y1={fmt(from.ly + 14)} x2={fmt(from.lx)} y2="700" />
+              <rect class="pf-sat" x={fmt(x)} y="700" width="240" height="76" rx="14" />
+              <text class="pf-sat__name" x={fmt(x + 20)} y="731">
+                {item.name}
+              </text>
+              <text class="pf-sat__note" x={fmt(x + 20)} y="756">
+                reads the study, never writes
+              </text>
+            </g>
+          ))
+        }
+      </g>
+    </svg>
+  </div>
+
+  <div class="pf-cycle__panel">
+    <div class="pf-cycle__toolbar" data-pf-enhanced-only hidden>
+      <div class="pf-lens" role="group" aria-label="What the panel shows">
+        <button type="button" data-lens-button="roles" aria-pressed="true">Who does what</button>
+        <button type="button" data-lens-button="prevents" aria-pressed="false">What it prevents</button>
+        <button type="button" data-lens-button="commands" aria-pressed="false">Commands</button>
+      </div>
+    </div>
+
+    <div class="pf-cycle__items" data-pf-items>
+      {
+        ALL_ITEMS.map((item) => (
+          <section class={`pf-item pf-item--${item.kind}`} id={`cycle-${item.id}`} role="tabpanel" aria-labelledby={`cycle-tab-${item.id}`} data-panel={item.id} data-active={item.id === first.id ? "" : undefined}>
+            <p class="pf-item__step">{stepLabel(item)}</p>
+            <h3 class="pf-item__name">{item.name}</h3>
+            <p class="pf-item__summary" set:html={inline(item.summary)} />
+
+            <dl class="pf-roles" data-lens-body="roles">
+              {LANES.map((lane) => (
+                <div class="pf-roles__row" data-lane={lane.id}>
+                  <dt>
+                    <span class={`pf-swatch-dot pf-swatch-dot--${lane.id}`} aria-hidden="true" />
+                    {lane.label}
+                  </dt>
+                  <dd set:html={inline(item.roles[lane.id])} />
+                </div>
+              ))}
+            </dl>
+
+            <div class="pf-prevents" data-lens-body="prevents">
+              <p class="pf-prevents__label">What it prevents</p>
+              <p set:html={inline(item.prevents)} />
+            </div>
+
+            <div class="pf-commands" data-lens-body="commands">
+              <pre set:text={item.commands.join("\n")} />
+              <p class="pf-commands__skill">
+                Skill: <code>{item.skill}</code>
+              </p>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    <div class="pf-cycle__controls" data-pf-enhanced-only hidden>
+      <button type="button" class="pf-btn" data-pf-prev aria-label="Previous stage">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+      </button>
+      <button type="button" class="pf-btn pf-btn--play" data-pf-play aria-pressed="false">
+        <svg class="pf-icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" /></svg>
+        <svg class="pf-icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9" /></svg>
+        <span data-pf-play-label>Play the loop</span>
+      </button>
+      <button type="button" class="pf-btn" data-pf-next aria-label="Next stage">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+      </button>
+      <button type="button" class="pf-btn pf-btn--quiet" data-pf-list aria-pressed="false">Show all as a list</button>
+    </div>
+    <p class="pf-cycle__live" aria-live="polite" data-pf-live></p>
+  </div>
+</figure>
+
+<script>
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)")
+  const PLAY_MS = 3600
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-pf-cycle]")) {
+    const tabs = Array.from(root.querySelectorAll<SVGGElement>("[role=tab][data-item]"))
+    const stageTabs = tabs.filter((tab) => tab.dataset.angle !== undefined)
+    const panels = new Map(Array.from(root.querySelectorAll<HTMLElement>("[data-panel]")).map((panel) => [panel.dataset.panel!, panel]))
+    const selection = root.querySelector<SVGGElement>("[data-pf-selection]")!
+    const gateRing = root.querySelector<SVGCircleElement>("[data-pf-gate-ring]")!
+    const centerStep = root.querySelector<SVGTextElement>("[data-pf-center-step]")!
+    const centerName = root.querySelector<SVGTextElement>("[data-pf-center-name]")!
+    const playButton = root.querySelector<HTMLButtonElement>("[data-pf-play]")!
+    const playLabel = root.querySelector<HTMLElement>("[data-pf-play-label]")!
+    const listButton = root.querySelector<HTMLButtonElement>("[data-pf-list]")!
+    const live = root.querySelector<HTMLElement>("[data-pf-live]")!
+
+    root.dataset.enhanced = ""
+    for (const el of root.querySelectorAll<HTMLElement>("[data-pf-enhanced-only]")) el.hidden = false
+
+    let current = tabs[0].dataset.item!
+    let turn = Number(stageTabs[0].dataset.angle) + 90 // rotation of the selection ring, kept unwrapped so it always travels forward
+    let timer: number | undefined
+
+    const rotateTo = (target: number, forward: boolean) => {
+      let delta = (((target - turn) % 360) + 360) % 360
+      if (!forward && delta > 180) delta -= 360
+      turn += delta
+      selection.style.transform = `rotate(${turn}deg)`
+      gateRing.style.transform = `rotate(${turn / 3}deg)`
+    }
+
+    const select = (id: string, options: { focus?: boolean; announce?: boolean; forward?: boolean } = {}) => {
+      const tab = tabs.find((t) => t.dataset.item === id)
+      const panel = panels.get(id)
+      if (!tab || !panel) return
+      current = id
+      for (const t of tabs) {
+        const on = t === tab
+        t.setAttribute("aria-selected", on ? "true" : "false")
+        t.setAttribute("tabindex", on ? "0" : "-1")
+      }
+      for (const [key, p] of panels) p.toggleAttribute("data-active", key === id)
+      const isStage = tab.dataset.angle !== undefined
+      root.dataset.kind = isStage ? "stage" : id === "gate" ? "gate" : "outside"
+      if (isStage) rotateTo(Number(tab.dataset.angle) + 90, options.forward ?? false)
+      centerStep.textContent = panel.querySelector(".pf-item__step")?.textContent ?? ""
+      centerName.textContent = isStage ? (panel.querySelector(".pf-item__name")?.textContent ?? "") : id === "gate" ? "validate" : (panel.querySelector(".pf-item__name")?.textContent ?? "")
+      centerName.toggleAttribute("data-long", (centerName.textContent ?? "").length > 13)
+      if (options.focus) tab.focus({ preventScroll: true })
+      if (options.announce) live.textContent = `${panel.querySelector(".pf-item__step")?.textContent}: ${panel.querySelector(".pf-item__name")?.textContent}`
+    }
+
+    const indexOf = (id: string) => tabs.findIndex((t) => t.dataset.item === id)
+    // Previous, next and Play walk the ten stages; from the gate or a satellite they return to the ring.
+    const step = (by: number) => {
+      const stageIndex = stageTabs.findIndex((t) => t.dataset.item === current)
+      const from = stageIndex === -1 ? (by > 0 ? -1 : 0) : stageIndex
+      const next = (from + by + stageTabs.length) % stageTabs.length
+      select(stageTabs[next].dataset.item!, { announce: true, forward: by > 0 })
+    }
+    // The arrow keys walk every tab: the ten stages, then the gate, then the two satellites.
+    const move = (by: number) => {
+      const next = (indexOf(current) + by + tabs.length) % tabs.length
+      select(tabs[next].dataset.item!, { focus: true, announce: true, forward: by > 0 })
+    }
+
+    const stop = () => {
+      if (timer === undefined) return
+      window.clearInterval(timer)
+      timer = undefined
+      playButton.setAttribute("aria-pressed", "false")
+      playLabel.textContent = "Play the loop"
+    }
+    const play = () => {
+      if (timer !== undefined) return stop()
+      playButton.setAttribute("aria-pressed", "true")
+      playLabel.textContent = "Pause"
+      step(1)
+      timer = window.setInterval(() => step(1), PLAY_MS)
+    }
+
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => {
+        stop()
+        select(tab.dataset.item!, { focus: true, announce: true })
+      })
+      tab.addEventListener("keydown", (event) => {
+        const keys: Record<string, () => void> = {
+          ArrowRight: () => move(1),
+          ArrowDown: () => move(1),
+          ArrowLeft: () => move(-1),
+          ArrowUp: () => move(-1),
+          Home: () => select(tabs[0].dataset.item!, { focus: true, announce: true }),
+          End: () => select(tabs[tabs.length - 1].dataset.item!, { focus: true, announce: true }),
+          Enter: () => select(tab.dataset.item!, { announce: true }),
+          " ": () => select(tab.dataset.item!, { announce: true }),
+        }
+        const action = keys[event.key]
+        if (!action) return
+        event.preventDefault()
+        stop()
+        action()
+      })
+    }
+    root.querySelector("[data-pf-prev]")!.addEventListener("click", () => {
+      stop()
+      step(-1)
+    })
+    root.querySelector("[data-pf-next]")!.addEventListener("click", () => {
+      stop()
+      step(1)
+    })
+    playButton.addEventListener("click", play)
+    listButton.addEventListener("click", () => {
+      const on = !root.hasAttribute("data-list")
+      root.toggleAttribute("data-list", on)
+      listButton.setAttribute("aria-pressed", on ? "true" : "false")
+      listButton.textContent = on ? "Show one at a time" : "Show all as a list"
+      if (on) stop()
+    })
+    for (const button of root.querySelectorAll<HTMLButtonElement>("[data-lens-button]")) {
+      button.addEventListener("click", () => {
+        root.dataset.lens = button.dataset.lensButton
+        for (const b of root.querySelectorAll("[data-lens-button]")) b.setAttribute("aria-pressed", b === button ? "true" : "false")
+      })
+    }
+
+    // Lighting a lane: hover or focus a role in the panel, or its key in the legend, and its whole ring lights up.
+    for (const row of root.querySelectorAll<HTMLElement>("[data-lane]")) {
+      const on = () => (root.dataset.laneFocus = row.dataset.lane)
+      const off = () => delete root.dataset.laneFocus
+      row.addEventListener("pointerenter", on)
+      row.addEventListener("pointerleave", off)
+    }
+
+    // Links elsewhere on the page that name a stage select it here.
+    document.addEventListener("click", (event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("[data-cycle-goto]") : null
+      if (!link) return
+      const id = link.dataset.cycleGoto!
+      if (indexOf(id) === -1) return
+      event.preventDefault()
+      stop()
+      root.removeAttribute("data-list")
+      select(id, { announce: true })
+      root.scrollIntoView({ behavior: REDUCED.matches ? "auto" : "smooth", block: "start" })
+      tabs[indexOf(id)].focus({ preventScroll: true })
+      history.replaceState(null, "", `#cycle-${id}`)
+    })
+
+    const fromHash = location.hash.startsWith("#cycle-") ? location.hash.slice("#cycle-".length) : ""
+    if (fromHash && indexOf(fromHash) !== -1) select(fromHash)
+    window.addEventListener("hashchange", () => {
+      const id = location.hash.startsWith("#cycle-") ? location.hash.slice("#cycle-".length) : ""
+      if (id && id !== current && indexOf(id) !== -1) select(id, { announce: true })
+    })
+
+    // One authored moment: the first time the ring scrolls into view, the selection travels the whole loop and lands on stage 1.
+    if (!REDUCED.matches && !fromHash && "IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return
+          observer.disconnect()
+          if (current !== stageTabs[0].dataset.item) return
+          root.dataset.intro = ""
+          turn -= 360
+          selection.style.transition = "none"
+          selection.style.transform = `rotate(${turn}deg)`
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              selection.style.transition = ""
+              rotateTo(turn + 360, true)
+              window.setTimeout(() => delete root.dataset.intro, 1700)
+            }),
+          )
+        },
+        { threshold: 0.45 },
+      )
+      observer.observe(root)
+    }
+  }
+</script>
+
+<style>
+  .pf-cycle {
+    --pf-person: oklch(0.8 0.13 70);
+    --pf-llm: oklch(0.76 0.12 250);
+    --pf-cli: oklch(0.78 0.11 170);
+    --pf-ink: var(--sl-color-white);
+    --pf-muted: var(--sl-color-gray-2);
+    --pf-faint: var(--sl-color-gray-4);
+    --pf-surface: var(--sl-color-bg-nav);
+    --pf-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem 2.5rem;
+    margin-block: 2rem 3rem;
+    align-items: start;
+  }
+  :global(:root[data-theme="light"]) .pf-cycle {
+    --pf-person: oklch(0.6 0.15 55);
+    --pf-llm: oklch(0.52 0.17 258);
+    --pf-cli: oklch(0.52 0.1 175);
+  }
+  @media (min-width: 64rem) {
+    .pf-cycle {
+      grid-template-columns: minmax(0, 1.2fr) minmax(20rem, 1fr);
+    }
+    .pf-cycle__caption {
+      grid-column: 1 / -1;
+    }
+    .pf-cycle__panel {
+      position: sticky;
+      top: calc(var(--sl-nav-height) + 1.5rem);
+    }
+  }
+
+  .pf-cycle__caption {
+    max-width: 44rem;
+    color: var(--pf-muted);
+    font-size: var(--sl-text-sm);
+    line-height: 1.55;
+  }
+  .pf-cycle__caption span {
+    color: var(--pf-ink);
+    font-weight: 600;
+  }
+
+  .pf-cycle__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 44rem;
+    margin-inline: auto;
+    overflow: visible;
+    font-family: var(--sl-font);
+  }
+
+  /* Legend */
+  .pf-legend__text {
+    fill: var(--pf-muted);
+    font-size: 15px;
+  }
+  .pf-swatch--person,
+  .pf-arc--person {
+    fill: var(--pf-person);
+    stroke: var(--pf-person);
+  }
+  .pf-swatch--llm,
+  .pf-arc--llm {
+    fill: var(--pf-llm);
+    stroke: var(--pf-llm);
+  }
+  .pf-swatch--cli,
+  .pf-arc--cli {
+    fill: var(--pf-cli);
+    stroke: var(--pf-cli);
+  }
+
+  /* Track, direction and freeze */
+  .pf-track {
+    fill: none;
+    stroke: var(--sl-color-hairline-light);
+    stroke-width: 1.5;
+  }
+  .pf-chevron {
+    fill: none;
+    stroke: var(--pf-faint);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pf-freeze line {
+    stroke: var(--pf-ink);
+    stroke-width: 2;
+    stroke-dasharray: 4 5;
+  }
+  .pf-freeze__body {
+    fill: var(--pf-ink);
+  }
+  .pf-freeze__shackle {
+    fill: none;
+    stroke: var(--pf-ink);
+    stroke-width: 2;
+  }
+  .pf-freeze__text {
+    fill: var(--pf-ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Stage tabs */
+  .pf-tab {
+    cursor: pointer;
+    outline: none;
+  }
+  .pf-arc {
+    fill: none;
+    stroke-width: 26;
+    opacity: 0.16;
+    transition: opacity 0.35s var(--pf-ease);
+  }
+  .pf-tab:hover .pf-arc {
+    opacity: 0.42;
+  }
+  .pf-tab[aria-selected="true"] .pf-arc {
+    opacity: 1;
+  }
+  .pf-cycle[data-lane-focus] .pf-arc {
+    opacity: 0.08;
+  }
+  .pf-cycle[data-lane-focus="person"] .pf-arc--person,
+  .pf-cycle[data-lane-focus="llm"] .pf-arc--llm,
+  .pf-cycle[data-lane-focus="cli"] .pf-arc--cli {
+    opacity: 0.55;
+  }
+  .pf-cycle[data-lane-focus="person"] [aria-selected="true"] .pf-arc--person,
+  .pf-cycle[data-lane-focus="llm"] [aria-selected="true"] .pf-arc--llm,
+  .pf-cycle[data-lane-focus="cli"] [aria-selected="true"] .pf-arc--cli {
+    opacity: 1;
+  }
+
+  .pf-node {
+    fill: var(--sl-color-bg);
+    stroke: var(--pf-faint);
+    stroke-width: 1.5;
+    transition:
+      fill 0.3s var(--pf-ease),
+      stroke 0.3s var(--pf-ease);
+  }
+  .pf-node__num {
+    fill: var(--pf-muted);
+    font-size: 15px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .pf-label {
+    fill: var(--pf-muted);
+    font-size: 17px;
+    font-weight: 500;
+    dominant-baseline: central;
+    transition: fill 0.3s var(--pf-ease);
+  }
+  .pf-tab:hover .pf-label {
+    fill: var(--pf-ink);
+  }
+  .pf-tab[aria-selected="true"] .pf-node {
+    fill: var(--pf-ink);
+    stroke: var(--pf-ink);
+  }
+  .pf-tab[aria-selected="true"] .pf-node__num {
+    fill: var(--sl-color-bg);
+  }
+  .pf-tab[aria-selected="true"] .pf-label {
+    fill: var(--pf-ink);
+    font-weight: 700;
+  }
+  .pf-tab:focus-visible .pf-node,
+  .pf-tab--gate:focus-visible .pf-core,
+  .pf-tab--outside:focus-visible .pf-sat {
+    stroke: var(--sl-color-text-accent);
+    stroke-width: 3;
+  }
+
+  /* The selection ring travels the loop */
+  .pf-selection {
+    transform-box: view-box;
+    transform-origin: 400px 350px;
+    transition:
+      transform 0.9s var(--pf-ease),
+      opacity 0.3s var(--pf-ease);
+    pointer-events: none;
+  }
+  .pf-selection circle {
+    fill: none;
+    stroke: var(--pf-ink);
+    stroke-width: 2;
+  }
+  .pf-cycle[data-intro] .pf-selection {
+    transition-duration: 1.6s;
+  }
+  .pf-cycle[data-kind="gate"] .pf-selection,
+  .pf-cycle[data-kind="outside"] .pf-selection {
+    opacity: 0;
+  }
+
+  /* The gate at the centre */
+  .pf-core {
+    fill: var(--pf-surface);
+    stroke: var(--sl-color-hairline-light);
+    stroke-width: 1.5;
+    transition: stroke 0.3s var(--pf-ease);
+  }
+  .pf-core__ring {
+    fill: none;
+    stroke: var(--pf-cli);
+    stroke-width: 2;
+    stroke-dasharray: 3 9;
+    stroke-linecap: round;
+    transform-box: view-box;
+    transform-origin: 400px 350px;
+    transition: transform 0.9s var(--pf-ease);
+  }
+  .pf-tab--gate:hover .pf-core,
+  .pf-tab--gate[aria-selected="true"] .pf-core {
+    stroke: var(--pf-cli);
+  }
+  .pf-core__step,
+  .pf-core__hint {
+    fill: var(--pf-muted);
+    font-size: 14px;
+    text-anchor: middle;
+  }
+  .pf-core__name {
+    fill: var(--pf-ink);
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .pf-core__name[data-long] {
+    font-size: 25px;
+  }
+  .pf-core__pill {
+    fill: var(--sl-color-bg);
+    stroke: var(--pf-cli);
+    stroke-width: 1.5;
+  }
+  .pf-core__cmd {
+    fill: var(--pf-ink);
+    font-family: var(--sl-font-mono);
+    font-size: 15px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  /* Satellites: read the study, never write */
+  .pf-tether {
+    stroke: var(--pf-faint);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 5;
+  }
+  .pf-sat {
+    fill: var(--pf-surface);
+    stroke: var(--sl-color-hairline-light);
+    stroke-width: 1.5;
+    transition: stroke 0.3s var(--pf-ease);
+  }
+  .pf-tab--outside:hover .pf-sat,
+  .pf-tab--outside[aria-selected="true"] .pf-sat {
+    stroke: var(--pf-ink);
+  }
+  .pf-sat__name {
+    fill: var(--pf-ink);
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .pf-sat__note {
+    fill: var(--pf-muted);
+    font-size: 14px;
+  }
+
+  @media (max-width: 40rem) {
+    .pf-label,
+    .pf-legend,
+    .pf-freeze__text {
+      display: none;
+    }
+    .pf-node__num {
+      font-size: 20px;
+    }
+    .pf-core__name {
+      font-size: 40px;
+    }
+    .pf-core__name[data-long] {
+      font-size: 30px;
+    }
+    .pf-core__step,
+    .pf-core__hint {
+      font-size: 20px;
+    }
+    .pf-sat__note {
+      display: none;
+    }
+    .pf-sat__name {
+      font-size: 24px;
+      transform: translateY(10px);
+    }
+  }
+
+  /* Panel */
+  .pf-cycle__panel {
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 14px;
+    background: var(--pf-surface);
+    padding: 1.25rem 1.25rem 1rem;
+  }
+  .pf-cycle__toolbar {
+    margin-bottom: 1.1rem;
+  }
+  .pf-lens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--sl-color-hairline);
+  }
+  .pf-lens button {
+    flex: 1 1 auto;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.4rem 0.8rem;
+    background: transparent;
+    color: var(--pf-muted);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+    transition:
+      background-color 0.25s var(--pf-ease),
+      color 0.25s var(--pf-ease);
+  }
+  .pf-lens button:hover {
+    color: var(--pf-ink);
+  }
+  .pf-lens button[aria-pressed="true"] {
+    background: var(--pf-ink);
+    color: var(--sl-color-bg);
+    font-weight: 600;
+  }
+  @media (max-width: 40rem) {
+    .pf-lens {
+      flex-wrap: nowrap;
+    }
+    .pf-lens button {
+      padding: 0.4rem 0.45rem;
+      font-size: var(--sl-text-xs);
+      white-space: nowrap;
+    }
+  }
+
+  .pf-item + .pf-item {
+    margin-top: 1.75rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+  .pf-item__step {
+    margin: 0;
+    color: var(--pf-muted);
+    font-size: var(--sl-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-item__name {
+    margin: 0.15rem 0 0.5rem;
+    color: var(--pf-ink);
+    font-size: var(--sl-text-2xl);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  .pf-item__summary {
+    margin: 0 0 1.1rem;
+    color: var(--sl-color-text);
+    font-size: var(--sl-text-base);
+    line-height: 1.55;
+  }
+  .pf-item :global(code) {
+    font-family: var(--sl-font-mono);
+    font-size: 0.875em;
+    padding: 0.05em 0.3em;
+    border-radius: 4px;
+    background: var(--sl-color-bg-inline-code);
+    overflow-wrap: anywhere;
+  }
+
+  .pf-roles {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+  }
+  .pf-roles__row dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--pf-ink);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+  .pf-roles__row dd {
+    margin: 0.2rem 0 0 1.25rem;
+    color: var(--sl-color-text);
+    font-size: var(--sl-text-sm);
+    line-height: 1.55;
+  }
+  .pf-swatch-dot {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+  }
+  .pf-swatch-dot--person {
+    background: var(--pf-person);
+  }
+  .pf-swatch-dot--llm {
+    background: var(--pf-llm);
+  }
+  .pf-swatch-dot--cli {
+    background: var(--pf-cli);
+  }
+
+  .pf-prevents p {
+    margin: 0 0 0.6rem;
+    color: var(--sl-color-text);
+    font-size: var(--sl-text-sm);
+    line-height: 1.6;
+  }
+  .pf-prevents .pf-prevents__label {
+    margin: 0 0 0.25rem;
+    color: var(--pf-ink);
+    font-weight: 600;
+  }
+
+  .pf-commands pre {
+    margin: 0 0 0.6rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-bg);
+    overflow-x: auto;
+    font-size: var(--sl-text-xs);
+    line-height: 1.7;
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+  .pf-commands__skill {
+    margin: 0;
+    color: var(--pf-muted);
+    font-size: var(--sl-text-sm);
+  }
+
+  /* Enhanced: one item at a time, one lens at a time. Without JavaScript all of it shows as a list. */
+  .pf-cycle[data-enhanced]:not([data-list]) .pf-item:not([data-active]) {
+    display: none;
+  }
+  .pf-cycle[data-enhanced]:not([data-list]) .pf-item + .pf-item {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .pf-cycle[data-enhanced][data-lens="roles"] [data-lens-body]:not([data-lens-body="roles"]),
+  .pf-cycle[data-enhanced][data-lens="prevents"] [data-lens-body]:not([data-lens-body="prevents"]),
+  .pf-cycle[data-enhanced][data-lens="commands"] [data-lens-body]:not([data-lens-body="commands"]) {
+    display: none;
+  }
+  .pf-cycle:not([data-enhanced]) [data-lens-body] + [data-lens-body] {
+    margin-top: 1rem;
+  }
+  .pf-cycle[data-enhanced]:not([data-list]) .pf-item[data-active] {
+    animation: pf-in 0.45s var(--pf-ease);
+  }
+  .pf-cycle[data-list] .pf-cycle__items {
+    max-height: 70vh;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+  }
+  @keyframes pf-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  .pf-cycle__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+  .pf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    min-width: 2.25rem;
+    justify-content: center;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-hairline-light);
+    background: var(--sl-color-bg);
+    color: var(--pf-ink);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+    transition:
+      border-color 0.25s var(--pf-ease),
+      background-color 0.25s var(--pf-ease);
+  }
+  .pf-btn:hover {
+    border-color: var(--pf-ink);
+  }
+  .pf-btn:focus-visible,
+  .pf-lens button:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+  .pf-btn svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pf-btn--play svg {
+    fill: currentColor;
+  }
+  .pf-btn--play .pf-icon-pause,
+  .pf-btn--play[aria-pressed="true"] .pf-icon-play {
+    display: none;
+  }
+  .pf-btn--play[aria-pressed="true"] .pf-icon-pause {
+    display: block;
+    fill: none;
+    stroke-width: 2.25;
+  }
+  .pf-btn--quiet {
+    margin-left: auto;
+    border-color: transparent;
+    background: transparent;
+    color: var(--pf-muted);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .pf-btn--quiet:hover {
+    color: var(--pf-ink);
+    border-color: transparent;
+  }
+  .pf-cycle__live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pf-selection,
+    .pf-core__ring,
+    .pf-arc,
+    .pf-node,
+    .pf-label {
+      transition: none;
+    }
+    .pf-cycle[data-enhanced]:not([data-list]) .pf-item[data-active] {
+      animation: none;
+    }
+  }
+</style>

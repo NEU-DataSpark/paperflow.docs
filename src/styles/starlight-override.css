@@ -9,3 +9,44 @@
   --sl-color-accent: #4b5563;
   --sl-color-accent-high: #1f2937;
 }
+
+/* Home page (splash template, no sidebar). Prose keeps a reading measure; the cycle and the tables use the full width. */
+:root:not([data-has-sidebar]) .sl-markdown-content > :is(p, ul, ol, h2, h3, .expressive-code, .sl-steps) {
+  max-width: 46rem;
+}
+:root:not([data-has-sidebar]) .sl-markdown-content > h2 {
+  margin-top: 3.5rem;
+}
+.pf-lede {
+  max-width: 40rem;
+  font-size: clamp(var(--sl-text-lg), 1rem + 0.9vw, var(--sl-text-2xl));
+  line-height: 1.45;
+  color: var(--sl-color-white);
+  text-wrap: pretty;
+}
+.pf-audience {
+  display: grid;
+  gap: 1.25rem 2.5rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--sl-color-hairline);
+}
+@media (min-width: 50rem) {
+  .pf-audience {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.pf-audience dt {
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+.pf-audience dd {
+  margin: 0.35rem 0 0;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  line-height: 1.6;
+}
+.pf-audience a {
+  color: var(--sl-color-text-accent);
+  text-underline-offset: 0.2em;
+}
