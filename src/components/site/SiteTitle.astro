@@ -1,0 +1,33 @@
+---
+// Starlight's site title, followed by the slogan on wide screens. Narrow screens keep the title alone, because the header has no room.
+import Default from "@astrojs/starlight/components/SiteTitle.astro"
+import { SITE_SLOGAN } from "../../../site.config.mjs"
+---
+
+<div class="pf-site-title sl-flex">
+  <Default />
+  <span class="pf-header-slogan">{SITE_SLOGAN}</span>
+</div>
+
+<style>
+  .pf-site-title {
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+  .pf-header-slogan {
+    display: none;
+    padding-inline-start: 0.9rem;
+    border-inline-start: 1px solid var(--sl-color-hairline-light);
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (min-width: 72rem) {
+    .pf-header-slogan {
+      display: block;
+    }
+  }
+</style>

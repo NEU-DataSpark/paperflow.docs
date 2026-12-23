@@ -54,11 +54,12 @@
 :root:not([data-has-sidebar]) .sl-markdown-content > h2 {
   margin-top: 3.5rem;
 }
+/* The first paragraph under the hero (the hero itself is src/components/home/HomeHero.astro). */
 .pf-lede {
-  max-width: 40rem;
-  font-size: clamp(var(--sl-text-lg), 1rem + 0.9vw, var(--sl-text-2xl));
-  line-height: 1.45;
-  color: var(--sl-color-white);
+  max-width: 44rem;
+  font-size: var(--sl-text-lg);
+  line-height: 1.6;
+  color: var(--sl-color-gray-2);
   text-wrap: pretty;
 }
 .pf-audience {

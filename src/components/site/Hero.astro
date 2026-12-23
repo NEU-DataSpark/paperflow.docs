@@ -1,0 +1,10 @@
+---
+// Starlight's hero, replaced on the home page by the Paperflow hero (slogan, benefits and one traced number).
+// Any other page that sets `hero` in its front matter keeps Starlight's default.
+import Default from "@astrojs/starlight/components/Hero.astro"
+import HomeHero from "../home/HomeHero.astro"
+
+const isHome = Astro.locals.starlightRoute.id === ""
+---
+
+{isHome ? <HomeHero /> : <Default />}

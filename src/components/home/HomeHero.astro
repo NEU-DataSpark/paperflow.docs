@@ -1,0 +1,466 @@
+---
+// The home page hero: the slogan and its three benefits on the left, and on the right one real number from the ASR demo study
+// traced back through its data, its frozen rule, its verdict and the validate check. The facts live in hero-trace.ts.
+// Without motion (or without CSS animation support) everything is shown at once; the trace only draws in when motion is allowed.
+import { LinkButton } from "@astrojs/starlight/components"
+import { ASR_DEMO_REPO_URL, SITE_SLOGAN, SITE_SLOGAN_FEATURES } from "../../../site.config.mjs"
+import { HERO_BENEFITS, HERO_CLAIM, HERO_RESULT, HERO_SNAPSHOT_DATE, HERO_TRACE } from "./hero-trace.ts"
+
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+const inline = (text: string) => escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>")
+
+const benefits = HERO_BENEFITS.map((item, index) => ({ ...item, title: SITE_SLOGAN_FEATURES[index] }))
+---
+
+<section class="pf-hero" aria-labelledby="_top">
+  <div class="pf-hero__copy">
+    <h1 id="_top" data-page-title class="pf-hero__title">{SITE_SLOGAN}</h1>
+    <p class="pf-hero__lede">
+      Paperflow keeps every step of a study on record and checks it as you go. Any number in the report leads back to its data, its rule and its hypothesis, so a reviewer
+      can follow your result without you in the room.
+    </p>
+
+    <ul class="pf-benefits" role="list">
+      {
+        benefits.map((item) => (
+          <li class="pf-benefit" data-benefit={item.benefit}>
+            <a class="pf-benefit__link" href={item.href}>
+              <svg class="pf-benefit__icon" viewBox="0 0 24 24" aria-hidden="true">
+                {item.benefit === "traced" && (
+                  <>
+                    <circle cx="6" cy="5" r="2.25" />
+                    <circle cx="18" cy="19" r="2.25" />
+                    <path d="M6 7.25v4.25a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3v-.5" />
+                  </>
+                )}
+                {item.benefit === "frozen" && (
+                  <>
+                    <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+                    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+                    <path d="M12 14.5v2" />
+                  </>
+                )}
+                {item.benefit === "checked" && (
+                  <>
+                    <path d="M12 3.25 19.5 6v5.5c0 4.5-3.2 8-7.5 9.25-4.3-1.25-7.5-4.75-7.5-9.25V6Z" />
+                    <path d="m8.75 12.25 2.25 2.25 4.25-4.5" />
+                  </>
+                )}
+              </svg>
+              <span class="pf-benefit__title">{item.title}</span>
+              <span class="pf-benefit__detail" set:html={inline(item.detail)} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="pf-hero__actions">
+      <LinkButton href="/guide/getting-started/" icon="right-arrow">Get started</LinkButton>
+      <LinkButton href="/guide/reviewing-a-study/" variant="secondary">Review a study</LinkButton>
+    </div>
+  </div>
+
+  <figure class="pf-proof" aria-labelledby="pf-proof-caption">
+    <figcaption id="pf-proof-caption" class="pf-proof__caption">
+      <span class="pf-proof__caption-title">One number, traced</span>
+      <a href={ASR_DEMO_REPO_URL}>From the ASR demo study</a>
+    </figcaption>
+
+    <p class="pf-proof__claim">
+      <span class="pf-proof__label">A popular tip, source {HERO_CLAIM.source}</span>
+      <span class="pf-proof__claim-text">“{HERO_CLAIM.text}”</span>
+    </p>
+
+    <div class="pf-proof__result">
+      <span class="pf-proof__label">Measured at {HERO_RESULT.speed}</span>
+      <p class="pf-proof__result-text">
+        The word error rate rises <strong class="pf-cell" data-cell={HERO_RESULT.wer.cell}>{HERO_RESULT.wer.value}</strong> and total time falls only{" "}
+        <strong class="pf-cell pf-cell--quiet" data-cell={HERO_RESULT.time.cell}>{HERO_RESULT.time.value}</strong>.
+      </p>
+      <p class="pf-proof__ci">95% confidence interval of the rise: {HERO_RESULT.wer.low} to {HERO_RESULT.wer.high}. The time comes from one run and has no interval.</p>
+    </div>
+
+    <ol class="pf-trace" role="list" aria-label="Where the word error rate comes from">
+      {
+        HERO_TRACE.map((step, index) => (
+          <li class="pf-trace__step" data-benefit={step.benefit} data-role={step.role} style={`--i: ${index}`}>
+            <span class="pf-trace__node" aria-hidden="true">
+              {step.kind === "Check" && (
+                <svg viewBox="0 0 16 16">
+                  <path d="m4.25 8.25 2.5 2.5 5-5.25" />
+                </svg>
+              )}
+            </span>
+            <span class="pf-trace__kind">{step.kind}</span>
+            <span class="pf-trace__head" set:html={inline(step.head)} />
+            <span class="pf-trace__detail" set:html={inline(step.detail)} />
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="pf-proof__note">
+      Snapshot of {HERO_SNAPSHOT_DATE}: {HERO_RESULT.scope}.
+    </p>
+  </figure>
+</section>
+
+<style>
+  .pf-hero {
+    /* Brand colours from src/styles/starlight-override.css: signal cyan is Paperflow's record and checks, amber is the person. */
+    --pf-person: var(--pf-amber);
+    --pf-cli: var(--pf-cyan);
+    --pf-cli-wash: color-mix(in oklab, var(--pf-cyan) 16%, transparent);
+    --pf-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Small labels: between gray-2 and gray-3, so they stay at AA contrast on the card in both themes. */
+    --pf-label: color-mix(in oklab, var(--sl-color-gray-2) 45%, var(--sl-color-gray-3));
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.75rem 4rem;
+    align-items: start;
+    padding-block: 1.5rem 1rem;
+  }
+  @media (min-width: 62rem) {
+    .pf-hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+      padding-block: 2rem 1.5rem;
+    }
+  }
+
+  /* Left column */
+  .pf-hero__title {
+    margin: 0;
+    font-size: clamp(2.4rem, 1.5rem + 3vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--sl-color-white);
+    text-wrap: balance;
+  }
+  .pf-hero__lede {
+    max-width: 35rem;
+    margin: 1.25rem 0 0;
+    font-size: clamp(var(--sl-text-lg), 1rem + 0.5vw, var(--sl-text-xl));
+    line-height: 1.5;
+    color: var(--sl-color-gray-2);
+    text-wrap: pretty;
+  }
+  .pf-benefits {
+    display: grid;
+    gap: 0.25rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pf-benefit__link {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: 0.85rem;
+    margin-inline: -0.75rem;
+    padding: 0.7rem 0.75rem;
+    border-radius: 0.75rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.2s var(--pf-ease);
+  }
+  .pf-benefit__link:hover,
+  .pf-benefit__link:focus-visible {
+    background: var(--pf-cli-wash);
+  }
+  .pf-benefit__link:focus-visible {
+    outline: 2px solid var(--pf-cli);
+    outline-offset: 2px;
+  }
+  .pf-benefit__icon {
+    grid-row: span 2;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.4rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 0.6rem;
+    fill: none;
+    stroke: var(--pf-cli);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pf-benefit__title {
+    font-size: var(--sl-text-lg);
+    font-weight: 650;
+    line-height: 1.3;
+    color: var(--sl-color-white);
+  }
+  .pf-benefit__detail {
+    margin-top: 0.15rem;
+    font-size: var(--sl-text-sm);
+    line-height: 1.55;
+    color: var(--sl-color-gray-2);
+  }
+  .pf-benefit__detail :global(code),
+  .pf-trace :global(code) {
+    padding: 0.05em 0.3em;
+    border-radius: 0.3em;
+    background: var(--sl-color-gray-6);
+    font-size: 0.92em;
+    overflow-wrap: anywhere;
+  }
+  .pf-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 2rem;
+  }
+
+  /* Right column: the proof card */
+  .pf-proof {
+    margin: 0;
+    padding: 1.25rem 1.5rem 1.1rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 1rem;
+    background: var(--sl-color-bg-nav);
+  }
+  .pf-proof__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    font-size: var(--sl-text-sm);
+  }
+  .pf-proof__caption-title {
+    font-weight: 650;
+    color: var(--sl-color-white);
+  }
+  .pf-proof__caption a {
+    color: var(--sl-color-gray-2);
+    text-underline-offset: 0.2em;
+  }
+  .pf-proof__caption a:hover {
+    color: var(--sl-color-white);
+  }
+  .pf-proof__claim,
+  .pf-proof__result {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0.9rem 0 0;
+  }
+  .pf-proof__label {
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    color: var(--pf-label);
+  }
+  .pf-proof__claim-text {
+    font-size: var(--sl-text-base);
+    line-height: 1.5;
+    color: var(--sl-color-gray-2);
+    font-style: italic;
+    text-wrap: pretty;
+  }
+  .pf-proof__result-text {
+    margin: 0;
+    font-size: var(--sl-text-lg);
+    line-height: 1.65;
+    color: var(--sl-color-white);
+    text-wrap: pretty;
+  }
+  .pf-proof__ci {
+    margin: 0;
+    font-size: var(--sl-text-xs);
+    line-height: 1.55;
+    color: var(--sl-color-gray-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-cell {
+    padding: 0.02em 0.3em;
+    border-radius: 0.35em;
+    font-size: 1.2em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--sl-color-white);
+    background: linear-gradient(var(--pf-cli-wash), var(--pf-cli-wash)) no-repeat 0 0 / 100% 100%;
+    box-shadow: inset 0 0 0 1px var(--pf-cli);
+  }
+  .pf-cell--quiet {
+    padding: 0;
+    font-size: 1em;
+    box-shadow: none;
+    background: none;
+  }
+
+  /* The trace: a rail with one node per step */
+  .pf-trace {
+    position: relative;
+    display: grid;
+    gap: 0.3rem;
+    margin: 1.1rem 0 0;
+    padding: 0.9rem 0 0;
+    border-top: 1px solid var(--sl-color-hairline);
+    list-style: none;
+  }
+  .pf-trace::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.5rem;
+    top: 1.4rem;
+    bottom: 1.4rem;
+    width: 2px;
+    margin-inline-start: -1px;
+    border-radius: 1px;
+    background: var(--pf-cli);
+    transform-origin: top;
+  }
+  .pf-trace__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1rem 3.5rem minmax(0, 1fr);
+    column-gap: 0.7rem;
+    align-items: baseline;
+    margin: 0;
+    padding: 0.4rem 0.5rem 0.4rem 0;
+    border-radius: 0.6rem;
+    transition: background-color 0.25s var(--pf-ease);
+  }
+  .pf-trace__node {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    display: grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.2rem;
+    border: 2px solid var(--pf-cli);
+    border-radius: 50%;
+    background: var(--sl-color-bg-nav);
+    transition:
+      background-color 0.25s var(--pf-ease),
+      transform 0.25s var(--pf-ease);
+  }
+  .pf-trace__step[data-role="person"] .pf-trace__node {
+    border-color: var(--pf-person);
+  }
+  .pf-trace__step:last-child .pf-trace__node {
+    background: var(--pf-cli);
+  }
+  .pf-trace__node svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    fill: none;
+    stroke: var(--sl-color-bg-nav);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pf-trace__kind {
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    color: var(--pf-label);
+  }
+  .pf-trace__head {
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--sl-color-white);
+  }
+  .pf-trace__detail {
+    grid-column: 3;
+    margin-top: 0.15rem;
+    font-size: var(--sl-text-xs);
+    line-height: 1.55;
+    color: var(--sl-color-gray-2);
+  }
+  .pf-trace__step[data-role="person"] .pf-trace__kind {
+    color: var(--pf-person);
+  }
+  .pf-proof__note {
+    margin: 1.1rem 0 0;
+    font-size: var(--sl-text-xs);
+    line-height: 1.5;
+    color: var(--pf-label);
+  }
+  @media (max-width: 30rem) {
+    .pf-proof {
+      padding-inline: 1.1rem;
+    }
+    .pf-trace__step {
+      grid-template-columns: 1rem minmax(0, 1fr);
+    }
+    .pf-trace__kind {
+      grid-column: 2;
+    }
+    .pf-trace__head,
+    .pf-trace__detail {
+      grid-column: 2;
+    }
+  }
+
+  /* Pointing at a benefit lights the steps of the trace that show it. */
+  .pf-hero:has(.pf-benefit[data-benefit="traced"] .pf-benefit__link:is(:hover, :focus-visible)) .pf-trace__step[data-benefit="traced"],
+  .pf-hero:has(.pf-benefit[data-benefit="frozen"] .pf-benefit__link:is(:hover, :focus-visible)) .pf-trace__step[data-benefit="frozen"],
+  .pf-hero:has(.pf-benefit[data-benefit="checked"] .pf-benefit__link:is(:hover, :focus-visible)) .pf-trace__step[data-benefit="checked"] {
+    background: var(--pf-cli-wash);
+  }
+  .pf-hero:has(.pf-benefit[data-benefit="traced"] .pf-benefit__link:is(:hover, :focus-visible)) .pf-trace__step[data-benefit="traced"] .pf-trace__node,
+  .pf-hero:has(.pf-benefit[data-benefit="frozen"] .pf-benefit__link:is(:hover, :focus-visible)) .pf-trace__step[data-benefit="frozen"] .pf-trace__node,
+  .pf-hero:has(.pf-benefit[data-benefit="checked"] .pf-benefit__link:is(:hover, :focus-visible)) .pf-trace__step[data-benefit="checked"] .pf-trace__node {
+    background: var(--pf-cli);
+    transform: scale(1.15);
+  }
+
+  /* The authored moment: the number lights up, then the rail draws down from it and each step arrives as the line reaches it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .pf-cell:not(.pf-cell--quiet) {
+      animation: pf-cell-in 0.7s var(--pf-ease) 0.25s backwards;
+    }
+    .pf-trace::before {
+      animation: pf-rail 1.45s cubic-bezier(0.45, 0.05, 0.35, 1) 0.6s backwards;
+    }
+    .pf-trace__step {
+      animation: pf-step 0.6s var(--pf-ease) calc(0.6s + var(--i) * 0.3s) backwards;
+    }
+    .pf-trace__step .pf-trace__node {
+      animation: pf-node 0.5s var(--pf-ease) calc(0.6s + var(--i) * 0.3s) backwards;
+    }
+    .pf-trace__node path {
+      stroke-dasharray: 12;
+      animation: pf-check 0.45s var(--pf-ease) calc(0.85s + 4 * 0.3s) backwards;
+    }
+  }
+  @keyframes pf-cell-in {
+    from {
+      background-size: 0% 100%;
+      box-shadow: inset 0 0 0 1px transparent;
+    }
+  }
+  @keyframes pf-rail {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes pf-step {
+    from {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+      transform: translateX(-0.4rem);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes pf-node {
+    from {
+      transform: scale(0.3);
+    }
+  }
+  @keyframes pf-check {
+    from {
+      stroke-dashoffset: 12;
+    }
+  }
+</style>
