@@ -1,0 +1,298 @@
+---
+// The real thing: the chain behind the story's number, then two more Paperflow Viewer screenshots of the same study, then the
+// same number in the paper (a drawing of the step, and a real page of the demo paper).
+import { Image } from "astro:assets"
+import { ASR_DEMO_REPO_URL } from "../../../site.config.mjs"
+import Shot from "./Shot.astro"
+import { TRACE, TRACE_COMMAND, TRACE_SNAPSHOT_DATE } from "./trace.ts"
+import type { ShotImage } from "./story.ts"
+import ruleDark from "../../assets/home/viewer-rule-dark.avif"
+import ruleLight from "../../assets/home/viewer-rule-light.avif"
+import ruleDarkDetail from "../../assets/home/viewer-rule-dark-detail.avif"
+import ruleLightDetail from "../../assets/home/viewer-rule-light-detail.avif"
+import mapDark from "../../assets/home/viewer-map-dark.avif"
+import mapLight from "../../assets/home/viewer-map-light.avif"
+import paperScene from "../../assets/home/scene-paper.avif"
+import paperPage from "../../assets/home/paper-page.avif"
+import paperPageDetail from "../../assets/home/paper-page-detail.avif"
+
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+const inline = (text: string) => escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>")
+
+const views: { title: string; body: string; alt: string; shot: ShotImage }[] = [
+  {
+    title: "The pass mark is written down",
+    body: "Each test is drawn with its threshold and the value that was observed. This rule was changed after the data arrived. The study keeps both versions and says so.",
+    alt: "Paperflow Viewer showing the decision rule of hypothesis H-001: version 2, its hash, and tests T1 to T3 with a threshold of 0.1, observed values above it, each marked not met.",
+    shot: { dark: ruleDark, light: ruleLight, detailDark: ruleDarkDetail, detailLight: ruleLightDetail },
+  },
+  {
+    title: "The whole study fits on one map",
+    body: "Sources, hypotheses, questions, data, tables and report sections, with the lines between them. A dot marks a record that still has a warning.",
+    alt: "Paperflow Viewer showing the study map: columns of records joined by lines, three hypotheses marked refuted, and a side panel that says the study is valid with 0 errors and 18 warnings.",
+    shot: { dark: mapDark, light: mapLight, detailDark: mapDark, detailLight: mapLight },
+  },
+]
+
+// A printed page has one look, so both themes show the same picture.
+const page: ShotImage = { dark: paperPage, light: paperPage, detailDark: paperPageDetail, detailLight: paperPageDetail }
+---
+
+<section class="pf-proof not-content" id="proof" aria-labelledby="pf-proof-title">
+  <h2 id="pf-proof-title" class="pf-proof__title">Follow the number back</h2>
+  <p class="pf-proof__intro">This is the chain behind that 19.4%. Anyone with the study can walk it, with or without you in the room.</p>
+
+  <ol class="pf-chain" role="list" aria-label="Where the 19.4% comes from">
+    {
+      TRACE.map((step) => (
+        <li class="pf-chain__step" data-role={step.role}>
+          <span class="pf-chain__kind">{step.kind}</span>
+          <span class="pf-chain__head" set:html={inline(step.head)} />
+          <span class="pf-chain__detail" set:html={inline(step.detail)} />
+        </li>
+      ))
+    }
+  </ol>
+  <p class="pf-proof__note">
+    <code>{TRACE_COMMAND}</code>
+    <span>Values as of {TRACE_SNAPSHOT_DATE}, from the <a href={ASR_DEMO_REPO_URL}>ASR demo study</a>.</span>
+  </p>
+
+  {
+    views.map((view) => (
+      <div class="pf-view">
+        <div class="pf-view__words">
+          <h3>{view.title}</h3>
+          <p>{view.body}</p>
+        </div>
+        <figure class="pf-view__frame">
+          <Shot shot={view.shot} alt={view.alt} />
+          <figcaption>Real screenshot · Paperflow Viewer, demo study</figcaption>
+        </figure>
+      </div>
+    ))
+  }
+</section>
+
+<section class="pf-proof not-content" id="paper" aria-labelledby="pf-paper-title">
+  <h2 id="pf-paper-title" class="pf-proof__title">Later, it becomes a paper</h2>
+  <p class="pf-proof__intro">The paper reads the study instead of copying from it, so its 19.4% leads back to the same table cell.</p>
+
+  <div class="pf-view pf-view--picture-first">
+    <div class="pf-view__words">
+      <h3>Changes and comments stay attached</h3>
+      <p>Each reviewer comment is recorded and gets a decision. If the study changes after a version is saved, Paperflow names the sections affected.</p>
+      <p><a href="/guide/writing-a-paper/">Writing a paper</a></p>
+    </div>
+    <figure class="pf-view__frame">
+      <Image
+        src={paperScene}
+        alt="Two people hold a page of the paper. A glowing thread runs from one circled bar on it back to a box of record cards, and the colleague adds a sticky note as a comment."
+        widths={[480, 800, 1200, 1536]}
+        sizes="(min-width: 62rem) 44rem, 100vw"
+        format="avif" quality={70}
+      />
+      <figcaption class="pf-view__drawing">Illustration</figcaption>
+    </figure>
+  </div>
+
+  <div class="pf-view">
+    <div class="pf-view__words">
+      <h3>The same number, on the printed page</h3>
+      <p>This is section 3 of the demo paper. Paperflow checks the paper and never typesets it: a tool in Paperflow Viewer turns its export into the PDF.</p>
+    </div>
+    <figure class="pf-view__frame">
+      <Shot shot={page} alt="A page of the demo paper, section 3, Time compression with sequential decoding. The figure 19.4% is highlighted in the sentence that gives the relative increase at 1.5x." />
+      <figcaption>Real page · demo paper, snapshot v4. Highlight added.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .pf-proof {
+    margin-top: 6rem;
+    scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
+  }
+  .pf-proof__title {
+    margin: 0;
+    color: var(--sl-color-white);
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .pf-proof__intro {
+    max-width: 38rem;
+    margin: 0.75rem 0 0;
+    color: var(--sl-color-gray-2);
+    line-height: 1.6;
+  }
+
+  /* The chain: a rail with one node per step, across on a wide screen and down on a narrow one. */
+  .pf-chain {
+    display: grid;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pf-chain__step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0 0 1.4rem 2rem;
+  }
+  .pf-chain__step::before {
+    content: "";
+    position: absolute;
+    top: 0.2rem;
+    inset-inline-start: 0;
+    z-index: 1;
+    width: 0.95rem;
+    height: 0.95rem;
+    border: 2px solid var(--pf-cyan);
+    border-radius: 50%;
+    background: var(--sl-color-bg);
+  }
+  .pf-chain__step[data-role="person"]::before {
+    border-color: var(--pf-amber);
+    background: var(--pf-amber);
+  }
+  .pf-chain__step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 1.15rem;
+    bottom: -0.2rem;
+    inset-inline-start: calc(0.475rem - 1px);
+    width: 2px;
+    background: var(--pf-cyan);
+  }
+  @media (min-width: 62rem) {
+    .pf-chain {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .pf-chain__step {
+      padding: 1.9rem 1.25rem 0 0;
+    }
+    .pf-chain__step::before {
+      top: 0;
+    }
+    .pf-chain__step:not(:last-child)::after {
+      top: calc(0.475rem - 1px);
+      bottom: auto;
+      inset-inline: 0.95rem 0;
+      width: auto;
+      height: 2px;
+    }
+  }
+  .pf-chain__kind {
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+  }
+  .pf-chain__step[data-role="person"] .pf-chain__kind {
+    color: var(--pf-amber);
+  }
+  .pf-chain__head {
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-lg);
+    font-weight: 700;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-chain__detail {
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+    line-height: 1.5;
+  }
+  .pf-proof code,
+  .pf-proof :global(code) {
+    padding: 0.05em 0.3em;
+    border-radius: 0.3em;
+    background: var(--sl-color-gray-6);
+    font-family: var(--sl-font-mono);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+  .pf-proof__note {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+  }
+  .pf-proof__note a {
+    color: var(--sl-color-text-accent);
+    text-underline-offset: 0.2em;
+  }
+
+  .pf-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem 3rem;
+    align-items: center;
+    margin-top: 4rem;
+  }
+  @media (min-width: 62rem) {
+    .pf-view {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+  /* The drawing sits left of its words on a wide screen, and under them on a narrow one like every other picture. */
+  @media (min-width: 62rem) {
+    .pf-view--picture-first {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+    .pf-view--picture-first .pf-view__words {
+      order: 1;
+    }
+  }
+  .pf-view__frame > :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #161a33; /* the ground the drawings are painted on */
+  }
+  .pf-view a {
+    color: var(--sl-color-text-accent);
+    text-underline-offset: 0.2em;
+  }
+  .pf-view h3 {
+    margin: 0;
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-2xl);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .pf-view p {
+    margin: 0.75rem 0 0;
+    color: var(--sl-color-gray-2);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .pf-view__frame {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 14px;
+    background: var(--sl-color-bg-nav);
+  }
+  .pf-view__frame figcaption {
+    padding: 0.45rem 0.9rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-text-accent);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+  }
+  .pf-view__frame figcaption.pf-view__drawing {
+    color: var(--sl-color-gray-2);
+  }
+</style>

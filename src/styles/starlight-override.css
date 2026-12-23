@@ -47,20 +47,49 @@
   background: color-mix(in oklch, var(--sl-color-accent) 38%, transparent);
 }
 
-/* Home page (splash template, no sidebar). Prose keeps a reading measure; the cycle and the tables use the full width. */
-:root:not([data-has-sidebar]) .sl-markdown-content > :is(p, ul, ol, h2, h3, .expressive-code, .sl-steps) {
+/* Home page (splash template, no sidebar). Prose keeps a reading measure; the story and the screenshots use the full width. */
+:root:not([data-has-sidebar]) .sl-markdown-content > :is(p, ul, ol, h2, h3, .expressive-code) {
   max-width: 46rem;
 }
-:root:not([data-has-sidebar]) .sl-markdown-content > h2 {
-  margin-top: 3.5rem;
+:root:not([data-has-sidebar]) .sl-markdown-content > .sl-heading-wrapper {
+  margin-top: 5rem;
 }
-/* The first paragraph under the hero (the hero itself is src/components/home/HomeHero.astro). */
-.pf-lede {
-  max-width: 44rem;
-  font-size: var(--sl-text-lg);
-  line-height: 1.6;
+/* The three roles: the person, the LLM and Paperflow, in the colours the research cycle uses for them. */
+.pf-who {
+  display: grid;
+  gap: 1.25rem 2.5rem;
+  margin-block: 1.5rem;
+}
+@media (min-width: 50rem) {
+  .pf-who {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.pf-who [data-lane] {
+  --pf-lane: var(--pf-cyan);
+  padding-top: 1rem;
+  border-top: 3px solid var(--pf-lane);
+}
+.pf-who [data-lane="person"] {
+  --pf-lane: var(--pf-amber);
+}
+.pf-who [data-lane="llm"] {
+  --pf-lane: oklch(0.72 0.14 300);
+}
+.pf-who dt {
+  color: var(--sl-color-white);
+  font-size: var(--sl-text-xl);
+  font-weight: 700;
+}
+.pf-who dd {
+  margin: 0.35rem 0 0;
   color: var(--sl-color-gray-2);
-  text-wrap: pretty;
+  line-height: 1.55;
+}
+/* Screenshots come in both themes. */
+:root[data-theme="light"] .pf-only-dark,
+:root:not([data-theme="light"]) .pf-only-light {
+  display: none !important;
 }
 .pf-audience {
   display: grid;

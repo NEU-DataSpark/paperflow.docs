@@ -1,0 +1,61 @@
+---
+title: "How the research flow works"
+description: "The stages of a Paperflow study, who acts at each one, what each stage prevents, and how the records carry into a paper and a poster."
+sidebar:
+  order: 1.5
+  label: "How it works"
+---
+
+import { DEMO_REPO_URL, NODE_MIN_VERSION, REPO_URL, VIEWER_REPO_URL } from "../../../../site.config.mjs"
+import PaperflowCycle from "../../../components/home/PaperflowCycle.astro"
+import CycleLink from "../../../components/home/CycleLink.astro"
+
+Paperflow takes a study through its phases. Research runs as a cycle: hypothesis, sources, questions, decision rule, data, products, verdict and report. A paper is then released once and revised in rounds, and posters are not in a released version yet. Each step stays on record and is checked before the next one starts.
+
+## Why a loop
+
+An LLM makes every step of a study faster: the data comes from code it wrote, the analysis from reading that data, and the page from assembling the result. The questions a colleague asks later belong to one moment each, when the answer could have been recorded. Paperflow turns those moments into the stages of the research cycle:
+
+- **Conclusions are scattered and their origin is unclear.** At the <CycleLink to="report" /> stage, every number is written as a reference to a product cell.
+- **Presentation and computation are mixed.** <CycleLink to="products" /> hold the computation, with declared inputs and stated limits. The page only shows them.
+- **Nobody checks the citations.** At <CycleLink to="sources" />, the quote is stored and checked against the source.
+- **The standard is set after the result.** The <CycleLink to="rule" /> is frozen before the data exists.
+- **What was not done is invisible.** At <CycleLink to="presentation" />, untested hypotheses and failed products are stated.
+
+Every change passes the same check, <CycleLink to="gate">paperflow validate</CycleLink>, before the next one starts. And a study does not stop at one answer. A verdict suggests the <CycleLink to="next">next loop</CycleLink>.
+
+## From study to presentation
+
+A study does not end at its report. The same material is written up as a paper and later shown on a poster, and each time numbers can be copied wrong or drift from the evidence. The paper phase reads the studies instead of copying from them.
+
+<PaperflowCycle />
+
+In every phase the LLM does the work, you make the decisions, and Paperflow checks the record. During research, a guide Skill, `guide-study`, reads the study at the start of every session, finds the earliest unfinished stage and says what comes next and what you have to decide.
+
+## Where each answer is kept
+
+| A colleague asks | Where the answer is |
+| --- | --- |
+| Which files and which run produced this number? | `paperflow trace "P-001#key@column"` walks the number to its product, the dataset manifest with file hashes, and the rule |
+| Was the pass mark set before the results? | The hash of the frozen rule. A rule frozen after the data shows `W-RULE-LATE` |
+| Does the cited paper say that? | The stored quote, checked against the copy of the source (`E-QUOTE`) |
+| Where did one of the planned measurements go? | `paperflow status`: a question with no data or no product (`W-Q-NO-DATA`, `W-Q-NO-PRODUCT`), and a hypothesis with no verdict |
+| Which conclusions change if a recording is broken? | `paperflow impact D-001` lists everything that depends on the dataset |
+
+The study itself is a folder of small linked files: sources `S-`, hypotheses `H-`, questions `Q-`, datasets `D-`, products `P-` and report sections `R-`, each in a fixed place with a numbered ID. Each hypothesis carries a verdict with one of six values, written under the team member who judged it against a frozen rule. See [Study structure](/guide/study-structure/).
+
+## Two tools, one record
+
+| | Paperflow | Paperflow Viewer |
+| --- | --- | --- |
+| What it is | A command-line tool, `paperflow`, and a set of Skills that guide an LLM through the cycle | A container image that shows a study as a site in the browser |
+| What it does | Creates the folder skeleton and the IDs, manages links, checks structure, hashes, references and quotes, traces numbers, and runs the paper flow | Draws the study as a map you can drag, shows the stage of each hypothesis, draws each rule test against its data, and shows where each number comes from |
+| What it never does | Build a product, or compute or judge a verdict | Write to the study, or combine tests into a verdict |
+| What you need | Node {NODE_MIN_VERSION} or later | Docker or Podman. `paperflow viewer` starts it |
+| Source | <a href={REPO_URL}>paperflow</a> | <a href={VIEWER_REPO_URL}>paperflow-viewer</a> |
+
+This boundary matters most. Whether a conclusion holds is judged by a researcher, with or without an LLM, and recorded as the hypothesis's verdict together with the team member who judged it. Paperflow only checks that the record is complete and that the evidence it cites exists. See [the evidence chain](/architecture/evidence-chain/).
+
+## A worked example
+
+<a href={DEMO_REPO_URL}><code>paperflow-demo</code></a> is a small simulated study. It tests whether addition is associative in the integers, finite decimals, complex numbers and real numbers, with a 64-bit floating-point control to show that the check can find a counterexample. It holds six hypotheses (one of them refuted), seven questions, seven datasets, four rules, three products and two report sections, which together show the whole record chain from hypothesis to question to data to product to report. The mathematical answers are already known; the point is the structure. It is also the validation target for the CLI tests.

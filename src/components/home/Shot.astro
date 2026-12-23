@@ -1,0 +1,200 @@
+---
+// One Paperflow Viewer screenshot: the theme's picture, a closer cut on narrow screens, and a button that opens the whole
+// picture in a dialog. Only the picture of the current theme is downloaded, because the other one is display:none and lazy.
+import { getImage } from "astro:assets"
+import type { ShotImage } from "./story.ts"
+
+interface Props {
+  shot: ShotImage
+  alt: string
+}
+const { shot, alt } = Astro.props
+
+const themes = await Promise.all(
+  (["dark", "light"] as const).map(async (theme) => {
+    const full = theme === "dark" ? shot.dark : shot.light
+    const detail = theme === "dark" ? shot.detailDark : shot.detailLight
+    return {
+      theme,
+      full: await getImage({ src: full, widths: [800, 1200, 1600].filter((w) => w <= full.width), format: "avif", quality: 72 }),
+      detail: await getImage({ src: detail, format: "avif", quality: 72 }),
+      size: { width: full.width, height: full.height },
+      detailSize: { width: detail.width, height: detail.height },
+    }
+  }),
+)
+---
+
+<div class="pf-shot not-content" data-pf-shot>
+  <button type="button" class="pf-shot__open" data-shot-open aria-label="Enlarge the screenshot" aria-haspopup="dialog">
+    {
+      themes.map((t) => (
+        <picture class={`pf-shot__picture pf-only-${t.theme}`}>
+          <source media="(max-width: 40rem)" srcset={t.detail.src} width={t.detailSize.width} height={t.detailSize.height} />
+          <img src={t.full.src} srcset={t.full.srcSet.attribute} sizes="(min-width: 62rem) 40rem, 100vw" width={t.size.width} height={t.size.height} alt={alt} loading="lazy" decoding="async" />
+        </picture>
+      ))
+    }
+    <span class="pf-shot__hint" aria-hidden="true">
+      <svg viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" /></svg>
+      <span class="pf-shot__hint-text">Enlarge</span>
+    </span>
+  </button>
+
+  <dialog class="pf-shot__dialog" aria-label="Enlarged screenshot">
+    <form method="dialog">
+      <button class="pf-shot__close">Close</button>
+    </form>
+    <div class="pf-shot__scroll" tabindex="0">
+      {
+        themes.map((t) => <img class={`pf-shot__large pf-only-${t.theme}`} src={t.full.src} srcset={t.full.srcSet.attribute} sizes="94vw" width={t.size.width} height={t.size.height} alt={alt} loading="lazy" />)
+      }
+    </div>
+  </dialog>
+</div>
+
+<script>
+  // The picture grows out of its place into the dialog where View Transitions exist; elsewhere the dialog just opens.
+  type Transitions = Document & { startViewTransition?: (update: () => void) => { finished: Promise<void> } }
+  const doc = document as Transitions
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-pf-shot]")) {
+    const open = root.querySelector<HTMLButtonElement>("[data-shot-open]")!
+    const dialog = root.querySelector<HTMLDialogElement>("dialog")!
+    const visible = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector)).find((el) => getComputedStyle(el).display !== "none")!
+
+    root.dataset.ready = ""
+    open.addEventListener("click", () => {
+      if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return dialog.showModal()
+      const from = visible(".pf-shot__picture")
+      let to: HTMLElement | undefined
+      from.style.viewTransitionName = "pf-shot"
+      const transition = doc.startViewTransition(() => {
+        from.style.viewTransitionName = ""
+        dialog.showModal()
+        to = visible(".pf-shot__large")
+        to.style.viewTransitionName = "pf-shot"
+      })
+      transition.finished.finally(() => {
+        if (to) to.style.viewTransitionName = ""
+      })
+    })
+    // A click on the backdrop closes the dialog.
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close()
+    })
+  }
+</script>
+
+<style>
+  .pf-shot {
+    min-width: 0;
+  }
+  .pf-shot__open {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: zoom-in;
+  }
+  .pf-shot__open:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: -3px; /* the sheet around it clips anything outside */
+  }
+  .pf-shot__picture {
+    display: block;
+  }
+  .pf-shot__picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Without JavaScript the button cannot open anything, so it makes no offer. */
+  .pf-shot:not([data-ready]) .pf-shot__hint {
+    display: none;
+  }
+  .pf-shot:not([data-ready]) .pf-shot__open {
+    cursor: auto;
+  }
+  .pf-shot__hint {
+    position: absolute;
+    inset-block-end: 0.6rem;
+    inset-inline-end: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 999px;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+  }
+  .pf-shot__hint svg {
+    width: 0.85rem;
+    height: 0.85rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pf-shot__dialog {
+    width: min(96vw, 100rem);
+    max-width: none;
+    max-height: 94vh;
+    margin: auto;
+    padding: 0.75rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 14px;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+  }
+  .pf-shot__dialog::backdrop {
+    background: oklch(0.12 0.03 280 / 0.82);
+  }
+  .pf-shot__dialog form {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+  }
+  .pf-shot__close {
+    min-height: 2.25rem;
+    padding: 0 1rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 999px;
+    background: none;
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+  }
+  .pf-shot__scroll {
+    max-height: calc(94vh - 4.5rem);
+    overflow: auto;
+  }
+  .pf-shot__large {
+    width: 100%;
+    height: auto;
+  }
+  /* A phone pans across the picture instead of shrinking it until the text cannot be read. */
+  @media (max-width: 40rem) {
+    /* Icon only, so the hint does not cover the picture's text. */
+    .pf-shot__hint {
+      padding: 0.35rem;
+    }
+    .pf-shot__hint-text {
+      display: none;
+    }
+    .pf-shot__large {
+      width: 56rem;
+      max-width: none;
+    }
+  }
+</style>

@@ -99,6 +99,7 @@ const groups = PHASES.map((phase) => ({
 const first = PHASES[0].flows[0].stages[0]
 ---
 
+<div class="pf-cycle-wrap">
 <figure class="pf-cycle not-content" id="paperflow-cycle" data-pf-cycle data-lens="roles" aria-labelledby="pf-cycle-caption">
   <figcaption id="pf-cycle-caption" class="pf-cycle__caption">
     <span>From study to presentation.</span> Pick a phase, then select a step on its ring or use the arrow keys. The three rings show who acts at each step, and the centre is the check every change goes through.
@@ -352,6 +353,7 @@ const first = PHASES[0].flows[0].stages[0]
     <p class="pf-cycle__live" aria-live="polite" data-pf-live></p>
   </div>
 </figure>
+</div>
 
 <script>
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -629,7 +631,11 @@ const first = PHASES[0].flows[0].stages[0]
   :global(:root[data-theme="light"]) .pf-cycle {
     --pf-llm: oklch(0.5 0.17 300);
   }
-  @media (min-width: 64rem) {
+  /* Two columns depend on the room the figure has, not the window: a page with a sidebar is narrower. */
+  .pf-cycle-wrap {
+    container-type: inline-size;
+  }
+  @container (min-width: 56rem) {
     .pf-cycle {
       grid-template-columns: minmax(0, 1.2fr) minmax(20rem, 1fr);
     }

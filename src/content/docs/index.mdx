@@ -1,128 +1,60 @@
 ---
 title: "Paperflow"
-description: "Paperflow, the research flow for a new era: a CLI, Skills and a viewer that run each study through a checkable cycle and carry its records into the paper, so every number leads back."
+description: "Paperflow writes down each step of a study and checks it, so anyone can see where a number came from. The research flow for a new era."
 template: splash
 # The hero itself is src/components/home/HomeHero.astro (the Hero override). An empty hero turns it on and replaces the page title.
 hero: {}
 ---
 
-import { Steps } from "@astrojs/starlight/components"
-import { NODE_MIN_VERSION, PACKAGE_NAME, PACKAGE_PUBLISHED, REPO_URL, DEMO_REPO_URL, SKILLS_URL, VIEWER_REPO_URL } from "../../../site.config.mjs"
-import PaperflowCycle from "../../components/home/PaperflowCycle.astro"
-import CycleLink from "../../components/home/CycleLink.astro"
+{/* The home page tells one story with pictures and keeps words short. The full research flow is on /guide/how-it-works/. */}
 
-<p class="pf-lede">Paperflow takes a study through its phases. Research runs as a cycle: hypothesis, sources, questions, decision rule, data, products, verdict and report. A paper is then released once and revised in rounds, and a poster phase is planned. Each step stays on record and is checked before the next one starts. Every number leads back to its data, its rule and its hypothesis, so someone who did not build the study can still follow it.</p>
+import { Code } from "@astrojs/starlight/components"
+import { NODE_MIN_VERSION, PACKAGE_NAME, PACKAGE_PUBLISHED, REPO_URL } from "../../../site.config.mjs"
+import StoryScroll from "../../components/home/StoryScroll.astro"
+import Proof from "../../components/home/Proof.astro"
 
-<dl class="pf-audience not-content">
-  <div>
-    <dt>You drive a study</dt>
-    <dd>You own the question. An LLM writes the code, runs the analysis and drafts the text. Start with <a href="/guide/getting-started/">Getting started</a>.</dd>
+<StoryScroll />
+
+<Proof />
+
+## Who does what
+
+<dl class="pf-who not-content">
+  <div data-lane="person">
+    <dt>You decide</dt>
+    <dd>What you claim, what would count as proof, and whether it was met.</dd>
   </div>
-  <div>
-    <dt>You review a study, or rely on one</dt>
-    <dd>You did not build it, and you need to see what was claimed, what the evidence is and how far to trust it. Start with <a href="/guide/reviewing-a-study/">Reviewing a study</a>.</dd>
+  <div data-lane="llm">
+    <dt>The LLM works</dt>
+    <dd>It finds sources, collects data, draws charts and drafts the text.</dd>
   </div>
-  <div>
-    <dt>You write the paper</dt>
-    <dd>You turn one or more finished studies into a paper whose claims lead back to the records. Start with <a href="/guide/writing-a-paper/">Writing a paper</a>.</dd>
+  <div data-lane="cli">
+    <dt>Paperflow checks</dt>
+    <dd>Links, file hashes, quotes and references. It never builds a result and never judges a conclusion.</dd>
   </div>
 </dl>
 
-## An afternoon with an LLM
+See [how the research flow works](/guide/how-it-works/), step by step.
 
-You ask an LLM whether compressing audio before speech recognition is worth it. By the evening there is a script, a folder of recordings, a table, a chart and a page that says how much accuracy the compression costs. Work that used to take weeks took an afternoon.
+## Try it
 
-Two weeks later a colleague reads the page and asks:
+{PACKAGE_PUBLISHED ? <p>You need Node {NODE_MIN_VERSION} or later. This creates an empty study:</p> : <p>The package is not published on npm yet. <a href="/guide/getting-started/">Getting started</a> shows how to build it from source.</p>}
 
-- Which files and which run produced this number?
-- Was "a meaningful loss" defined before you saw the results, or after?
-- Does the paper you cite really say that?
-- The plan named three bitrates. Where did the third one go?
-- One recording turns out to be broken. Which conclusions change?
+{PACKAGE_PUBLISHED && <Code lang="sh" code={`npx ${PACKAGE_NAME} \\\n  init my-study \\\n  --name my-study \\\n  --title "My study" \\\n  --purpose "The question to answer"`} />}
 
-The LLM can write a plausible answer to each question. It cannot show that any answer is true, because nothing was written down at the moment it mattered. (The example is made up to illustrate the problem.)
+<dl class="pf-audience not-content">
+  <div>
+    <dt>You run a study</dt>
+    <dd>Install the CLI, give your LLM the Skills and run your first check. <a href="/guide/getting-started/">Getting started</a></dd>
+  </div>
+  <div>
+    <dt>You review one</dt>
+    <dd>See what was claimed, what the evidence is and how far to trust it. <a href="/guide/reviewing-a-study/">Reviewing a study</a></dd>
+  </div>
+  <div>
+    <dt>You write the paper</dt>
+    <dd>Turn finished studies into a paper whose claims lead back to the records. <a href="/guide/writing-a-paper/">Writing a paper</a></dd>
+  </div>
+</dl>
 
-## Why a loop
-
-Speed is not the problem. The missing record is. An LLM makes every step of a study faster: the data comes from code it wrote, the analysis from reading that data, and the page from assembling the result. Each of the colleague's questions belongs to one moment in the study when the answer could have been recorded. Paperflow turns those moments into the stages of the research cycle:
-
-- **Conclusions are scattered and their origin is unclear.** At the <CycleLink to="report" /> stage, every number is written as a reference to a product cell.
-- **Presentation and computation are mixed.** <CycleLink to="products" /> hold the computation, with declared inputs and stated limits. The page only shows them.
-- **Nobody checks the citations.** At <CycleLink to="sources" />, the quote is stored and checked against the source.
-- **The standard is set after the result.** The <CycleLink to="rule" /> is frozen before the data exists.
-- **What was not done is invisible.** At <CycleLink to="presentation" />, untested hypotheses and failed products are stated.
-
-Every change passes the same check, <CycleLink to="gate">paperflow validate</CycleLink>, before the next one starts. And a study does not stop at one answer. A verdict suggests the <CycleLink to="next">next loop</CycleLink>.
-
-## From study to presentation
-
-A study does not end at its report. The same material is written up as a paper and later shown on a poster, and each time numbers can be copied wrong or drift from the evidence. The paper phase reads the studies instead of copying from them, and the planned poster phase will do the same.
-
-<PaperflowCycle />
-
-In every phase the LLM does the work, you make the decisions, and Paperflow checks the record. During research, a guide Skill, `guide-study`, reads the study at the start of every session, finds the earliest unfinished stage and says what comes next and what you have to decide.
-
-## What you end up with
-
-After a turn of the loop, each of the colleague's questions has an answer that is already in the study:
-
-| The colleague asked | Where the answer is |
-| --- | --- |
-| Which files and which run produced this number? | `paperflow trace "P-001#key@column"` walks the number to its product, the dataset manifest with file hashes, and the rule |
-| Was "a meaningful loss" defined before the results? | The hash of the frozen rule. A rule frozen after the data shows `W-RULE-LATE` |
-| Does the cited paper say that? | The stored quote, checked against the copy of the source (`E-QUOTE`) |
-| Where did the third bitrate go? | `paperflow status`: a question with no data or no product (`W-Q-NO-DATA`, `W-Q-NO-PRODUCT`), and a hypothesis with no verdict |
-| Which conclusions change if a recording is broken? | `paperflow impact D-001` lists everything that depends on the dataset |
-
-The study itself is a folder of small linked files: sources `S-`, hypotheses `H-`, questions `Q-`, datasets `D-`, products `P-` and report sections `R-`, each in a fixed place with a numbered ID. Each hypothesis carries a verdict with one of six values, written under the team member who judged it against a rule frozen before the data. See [Study structure](/guide/study-structure/).
-
-## Two tools, one record
-
-| | Paperflow | Paperflow Viewer |
-| --- | --- | --- |
-| What it is | A command-line tool, `paperflow`, and a set of Skills that guide an LLM through the cycle | A container image that shows a study as a site in the browser |
-| What it does | Creates the folder skeleton and the IDs, manages links, checks structure, hashes, references and quotes, traces numbers, and runs the paper flow | Draws the study as a map you can drag, shows the stage of each hypothesis, draws each rule test against its data, and shows where each number comes from. It follows the study while it runs |
-| What it never does | Build a product, or compute or judge a verdict | Write to the study, or combine tests into a verdict |
-| What you need | Node {NODE_MIN_VERSION} or later | Docker or Podman. `paperflow viewer` starts it |
-| Source | <a href={REPO_URL}>paperflow</a> | <a href={VIEWER_REPO_URL}>paperflow-viewer</a> |
-
-This boundary matters most. Whether a conclusion holds is judged by a researcher, with or without an LLM, and recorded as the hypothesis's verdict together with the team member who judged it. Paperflow only checks that the record is complete and that the evidence it cites exists. See [the evidence chain](/architecture/evidence-chain/).
-
-## How to use it
-
-<Steps>
-
-1. **Get the CLI.** It needs Node {NODE_MIN_VERSION} or later. {PACKAGE_PUBLISHED ? <>Run it with <code>npx {PACKAGE_NAME}</code>.</> : <>The package <code>{PACKAGE_NAME}</code> is not published on npm yet, so build it from source. <a href="/guide/getting-started/">Getting started</a> has the steps.</>}
-
-2. **Give the LLM the Skills, and start every session with `guide-study`.** The Skills are in the <a href={SKILLS_URL}>product repository</a>. Ask "where are we?" or "what next?", and the guide finds the current stage of the cycle and stops where a decision is yours. See [Skills](/guide/skills/).
-
-3. **Validate after every change.** Run `paperflow validate --json` and fix every error until the exit code is `0`, then go through the warnings. Do not make an issue disappear by loosening the truth: do not invent a quote, do not mark a source verified to silence a warning, and do not change a frozen rule without a new version.
-
-4. **Read the study in a browser.** `paperflow viewer` runs Paperflow Viewer in a throwaway container and prints a local address. See [Viewing a study in a browser](/guide/viewer/).
-
-</Steps>
-
-```sh
-paperflow init my-study --name my-study --title "My study" --purpose "The question to answer"
-paperflow freeze H-001 --by kun-yu  # freeze the decision rule before the data exists
-paperflow validate --json           # after every change
-paperflow status                    # what still needs attention
-paperflow trace "P-001#key@column"  # where a number comes from
-paperflow viewer my-study           # read the study in a browser
-```
-
-## Where to go next
-
-- **You run a study:** [Getting started](/guide/getting-started/), then [Study structure](/guide/study-structure/), [Splitting a hypothesis into questions](/guide/questions/) and [Skills](/guide/skills/).
-- **You review or collaborate on a study:** [Reviewing a study](/guide/reviewing-a-study/) shows how to follow a number back to its data and sources, and [Viewing a study in a browser](/guide/viewer/) shows how to read the study as a site with Docker or Podman.
-- **You write a paper:** [Writing a paper](/guide/writing-a-paper/) covers the paper flow, from scope to export.
-- **You look things up:** the [CLI reference](/guide/cli-reference/) and the [issue codes](/guide/issue-codes/).
-- **You want to know why it works this way:** the [architecture](/architecture/overview/) and the [decision records](/decisions/).
-
-## A worked example
-
-<a href={DEMO_REPO_URL}><code>paperflow-demo</code></a> is a small simulated study. It tests whether addition is associative in the integers, finite decimals, complex numbers and real numbers, with a 64-bit floating-point control to show that the check can find a counterexample. It holds six hypotheses (one of them refuted), seven questions, seven datasets, four rules, three products and two report sections, which together show the whole record chain from hypothesis to question to data to product to report. The mathematical answers are already known; the point is the structure. It is also the validation target for the CLI tests.
-
-## Status
-
-The CLI, the Skills and Paperflow Viewer are implemented for research and papers. Posters are planned and not released. Report problems in the <a href={REPO_URL}>product repository</a>. {PACKAGE_PUBLISHED ? <>The package is published as <code>{PACKAGE_NAME}</code>.</> : <>The package is not published on npm yet.</>}
+The CLI, the Skills and Paperflow Viewer work today for research and papers. Posters are not in a released version yet. Report problems in the <a href={REPO_URL}>product repository</a>.

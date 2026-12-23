@@ -1,0 +1,254 @@
+---
+// The home page story (story.ts). By default it reads as a list: picture, then words (side by side on a wide screen).
+// On a wide screen with motion allowed, the pictures stay in place and each one is laid on the stack like a sheet of paper as the
+// reader scrolls, the same stack as the Paperflow mark. The script only writes two numbers per sheet; CSS does the rest.
+import { Image } from "astro:assets"
+import Shot from "./Shot.astro"
+import { STORY } from "./story.ts"
+---
+
+<section class="pf-story not-content" id="story" aria-labelledby="pf-story-title" data-pf-story>
+  <h2 id="pf-story-title" class="pf-story__title">What happens two weeks later?</h2>
+  <p class="pf-story__intro">A short story about one question. The people are made up; the question and the number come from a real demo study.</p>
+
+  <ol class="pf-story__list" role="list">
+    {
+      STORY.map((step, index) => (
+        <li class="pf-story__step" style={`--n: ${index + 1}`}>
+          <figure class:list={["pf-sheet", `pf-sheet--${step.kind}`]} data-sheet>
+            <div class="pf-sheet__picture">
+              {step.kind === "screenshot" ? (
+                <Shot shot={step.shot} alt={step.alt} />
+              ) : (
+                <Image src={step.image} alt={step.alt} widths={[480, 800, 1200, 1536]} sizes="(min-width: 62rem) 40rem, 100vw" format="avif" quality={70} />
+              )}
+            </div>
+            <figcaption class="pf-sheet__label">{step.kind === "screenshot" ? "Real screenshot · Paperflow Viewer, demo study" : "Illustration"}</figcaption>
+          </figure>
+          <div class="pf-story__words" data-words>
+            <h3 class="pf-story__step-title">{step.title}</h3>
+            {step.quote && <blockquote class="pf-story__quote">{step.quote}</blockquote>}
+            <p class="pf-story__body">{step.body}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-pf-story]")
+  if (root) {
+    const sheets = Array.from(root.querySelectorAll<HTMLElement>("[data-sheet]"))
+    const words = Array.from(root.querySelectorAll<HTMLElement>("[data-words]"))
+    const wide = window.matchMedia("(min-width: 62rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference)")
+    let frame = 0
+
+    const update = () => {
+      frame = 0
+      const view = window.innerHeight
+      // How far each sheet has landed: 0 while its words are low on the screen, 1 once they reach the middle.
+      const landed = words.map((el, index) => (index === 0 ? 1 : Math.min(1, Math.max(0, (view * 0.82 - el.getBoundingClientRect().top) / (view * 0.42)))))
+      let above = 0
+      for (let index = sheets.length - 1; index >= 0; index--) {
+        sheets[index].style.setProperty("--in", landed[index].toFixed(3))
+        sheets[index].style.setProperty("--under", above.toFixed(3))
+        // A sheet that is covered or not yet laid takes no clicks. It stays in the page for screen readers and the keyboard.
+        sheets[index].style.pointerEvents = landed[index] < 0.5 || above > 0.5 ? "none" : ""
+        above += landed[index]
+      }
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    let listening = false
+    const listen = (on: boolean) => {
+      if (on === listening) return
+      listening = on
+      const method = on ? "addEventListener" : "removeEventListener"
+      window[method]("scroll", schedule, { passive: true })
+      window[method]("resize", schedule)
+      if (on) schedule()
+    }
+    // Scroll work runs only while the story is near the screen.
+    const observer = new IntersectionObserver((entries) => listen(wide.matches && entries[0].isIntersecting), { rootMargin: "50% 0px" })
+
+    const apply = () => {
+      observer.disconnect()
+      listen(false)
+      root.toggleAttribute("data-stack", wide.matches)
+      if (wide.matches) {
+        update()
+        observer.observe(root)
+      } else {
+        for (const sheet of sheets) {
+          sheet.style.removeProperty("--in")
+          sheet.style.removeProperty("--under")
+          sheet.style.pointerEvents = ""
+        }
+      }
+    }
+    // Keyboard focus on a picture's button scrolls to its step, so the focused sheet is the one on top.
+    sheets.forEach((sheet, index) =>
+      sheet.addEventListener("focusin", (event) => {
+        if (wide.matches && (event.target as Element).matches(":focus-visible")) words[index].scrollIntoView({ block: "center" })
+      }),
+    )
+    wide.addEventListener("change", apply)
+    apply()
+  }
+</script>
+
+<style>
+  .pf-story {
+    margin-top: 4rem;
+    scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
+  }
+  .pf-story__title {
+    margin: 0;
+    color: var(--sl-color-white);
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .pf-story__intro {
+    max-width: 38rem;
+    margin: 0.75rem 0 0;
+    color: var(--sl-color-gray-2);
+    line-height: 1.6;
+  }
+  .pf-story__list {
+    display: grid;
+    gap: 3.5rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pf-story__step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @media (min-width: 62rem) {
+    .pf-story__step {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 3rem;
+    }
+  }
+
+  /* A sheet: a picture and the label that says what kind of picture it is. */
+  .pf-sheet {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 14px;
+    background: var(--sl-color-bg-nav);
+  }
+  .pf-sheet__picture :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .pf-sheet--illustration .pf-sheet__picture {
+    background: #161a33; /* the ground the drawings are painted on */
+  }
+  .pf-sheet--screenshot .pf-sheet__picture {
+    display: grid;
+    align-content: center;
+    flex: 1;
+    background: #17181c; /* Paperflow Viewer's own page ground, so the picture fills the sheet without a seam */
+  }
+  :global(:root[data-theme="light"]) .pf-sheet--screenshot .pf-sheet__picture {
+    background: #fff;
+  }
+  .pf-sheet__label {
+    margin: 0;
+    padding: 0.45rem 0.9rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+  }
+  .pf-sheet--screenshot .pf-sheet__label {
+    color: var(--sl-color-text-accent);
+  }
+
+  .pf-story__step-title {
+    margin: 0;
+    color: var(--sl-color-white);
+    font-size: clamp(var(--sl-text-xl), 1rem + 0.9vw, var(--sl-text-3xl));
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .pf-story__quote {
+    margin: 0.9rem 0 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid color-mix(in oklch, var(--pf-amber) 55%, transparent);
+    border-radius: 12px;
+    background: color-mix(in oklch, var(--pf-amber) 10%, transparent);
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-lg);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .pf-story__body {
+    margin: 0.9rem 0 0;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-lg);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* Enhanced: all pictures share the left column and stick there; the words scroll past on the right. */
+  .pf-story[data-stack] .pf-story__list {
+    --pf-sheet-w: min(100%, calc((100vh - var(--sl-nav-height) - 9rem) * 1.42));
+    gap: 0 2.5rem;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .pf-story[data-stack] .pf-story__step {
+    display: contents;
+  }
+  .pf-story[data-stack] .pf-sheet {
+    --in: 1;
+    --under: 0;
+    position: sticky;
+    /* Room above for the edges of the sheets underneath. */
+    top: max(calc(var(--sl-nav-height) + 3.5rem), calc(50vh - var(--pf-sheet-h, 14rem)));
+    z-index: var(--n);
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    align-self: start;
+    justify-self: center;
+    width: var(--pf-sheet-w);
+    aspect-ratio: 1.42;
+    opacity: min(1, calc(var(--in) * 2.5));
+    transform: translateY(calc((1 - var(--in)) * 5rem - var(--under) * 0.9rem)) rotate(calc((1 - var(--in)) * 2.5deg)) scale(calc(1 - var(--under) * 0.035));
+    transform-origin: top center;
+    filter: brightness(calc(1 - var(--under) * 0.16));
+  }
+  .pf-story[data-stack] .pf-sheet__picture {
+    flex: 1;
+    min-height: 0;
+  }
+  .pf-story[data-stack] .pf-sheet--illustration .pf-sheet__picture :global(img) {
+    height: 100%;
+    object-fit: cover;
+  }
+  .pf-story[data-stack] .pf-story__words {
+    grid-column: 2;
+    grid-row: var(--n);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 72vh;
+  }
+</style>
