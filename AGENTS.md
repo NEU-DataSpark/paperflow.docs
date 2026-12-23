@@ -18,7 +18,7 @@ The site skeleton (architecture) is taken from the Pinshuo docs site (`pinshuo-m
 | --- | --- |
 | `src/content/docs/` | The pages. Groups: `guide/`, `architecture/`, `decisions/`, `faq/`. The home page is `index.mdx` |
 | `src/config/sidebar.ts` | Sidebar builder. The order of groups is `DOCS_SECTIONS`. A group with no page is not shown |
-| `site.config.mjs` | The only file that may name a host or a project link. Also holds `SITE_SLOGAN`, `SITE_SLOGAN_FEATURES`, `PACKAGE_NAME`, `PACKAGE_PUBLISHED` and `NODE_MIN_VERSION`. Pages import from it |
+| `site.config.mjs` | The only file that may name a host or a project link. Also holds `SITE_SLOGAN`, `SITE_SLOGAN_FEATURES`, `WORKERS_DEV_HOST`, `PACKAGE_NAME`, `PACKAGE_PUBLISHED`, `NODE_MIN_VERSION` and the project links. Pages import from it |
 | `src/components/site/` | Starlight overrides `SiteTitle`, `Footer` and `Hero`: they add the slogan to the header (wide screens) and to the foot of every page, and `Hero` swaps in the home page hero |
 | `src/components/home/` | Home page parts: the hero (`HomeHero.astro`, facts in `hero-trace.ts`) and the interactive cycle |
 | `src/routeData.ts` | Route middleware: puts the slogan in the home page `<title>` and social title |
@@ -65,7 +65,7 @@ pnpm is pinned in `package.json` (`packageManager`). `pnpm-lock.yaml` is the onl
 ## Site domain and deployment
 
 - Domain: `https://paperflow.hagicode.com`, set in `site.config.mjs` (`SITE_URL`). The canonical links and the sitemap follow it.
-- Flow: a push to `main` runs `docs-ci.yml` and `docs-deploy-gh-pages.yml`. Both run `check:registry`, `verify:residue`, `test` and `build:ci`. The deploy workflow publishes `dist/` plus `.github/gh-pages/wrangler.jsonc` as an orphan commit to the `gh-pages` branch, then warms the deployment domains with `scripts/warm-deployment-domains.mjs`. The workflow never calls Cloudflare itself.
+- Flow: a push to `main` runs `docs-ci.yml` and `docs-deploy-gh-pages.yml`. Both run `check:registry`, `check` (format and lint), `verify:residue`, `test` and `build:ci`. The deploy workflow publishes `dist/` plus `.github/gh-pages/wrangler.jsonc` as an orphan commit to the `gh-pages` branch, then warms the deployment domains with `scripts/warm-deployment-domains.mjs`. The workflow never calls Cloudflare itself.
 - The Cloudflare Worker `paperflow-docs` watches `gh-pages` through Workers Builds and runs `npx wrangler deploy` (connected, see the status below).
 
 ### Deployment status (2026-12-21)
