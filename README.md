@@ -1,5 +1,7 @@
 # Paperflow.Docs
 
+> Paperflow: the research flow for a new era. Every number traced, every rule frozen first, every change checked.
+
 The documentation site of Paperflow. It holds the usage guide, the architecture notes, the decision records and the FAQ.
 
 The product itself is at [NEU-DataSpark/paperflow](https://github.com/NEU-DataSpark/paperflow).

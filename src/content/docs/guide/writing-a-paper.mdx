@@ -127,7 +127,7 @@ paperflow paper ai-review run papers/associativity --reviewer codex-referee --ag
 
 ## An example
 
-The <a href={DEMO_REPO_URL}>demo repository</a> has a paper under `papers/associativity/` over its own study. It selects all five hypotheses, takes the study's report section as its Results section, has three sections of its own text, and is checked in CI together with the study.
+The <a href={DEMO_REPO_URL}>demo repository</a> has a paper under `papers/associativity/` over its own study. It selects five of the study's six hypotheses and excludes the refuted one, `H-006`, with a reason in `scope.yaml`: it is outside the paper's scope, not left out for its verdict. All four sections have their own text; the Results section replaces the study's report section `R-1` (`overrides`) in answer to a review comment. The paper is checked in CI together with the study.
 
 ```bash
 paperflow paper init papers/associativity --study assoc=../.. --claim "..."

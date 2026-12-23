@@ -62,6 +62,7 @@ Schedule of associativity for kun-yu (team team/TEAM.yaml, 1 member)
 H-005  Control: 64-bit floating-point addition fails exact associativity, but only at rounding level
   verdict    finished  assigned kun-yu  planned 2026-12-20 to 2026-12-21  started 2026-12-20  done by kun-yu on 2026-12-20
   report     finished  assigned kun-yu  planned 2026-12-20 to 2026-12-22  done (no actor or day recorded)
+...
 ```
 
 `paperflow graph --format gantt --out schedule.mmd` writes the same as a Mermaid gantt chart: a bar for each planned period, and a bar from `started` (or a milestone on the day it finished) for the recorded work. The <a href={DEMO_REPO_URL}>demo repository</a> keeps one as `expected/schedule.mmd` and checks it in CI with `--check`.

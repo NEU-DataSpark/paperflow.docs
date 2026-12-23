@@ -1,10 +1,9 @@
 ---
 title: "Paperflow"
-description: "Paperflow is for researchers who do basic research with an LLM, and for those who check it: a CLI, Skills and a viewer that run each study through one checkable cycle."
+description: "Paperflow, the research flow for a new era: a CLI, Skills and a viewer that run each study through one checkable cycle, so every number leads back to its data, rule and hypothesis."
 template: splash
-head:
-  - tag: title
-    content: "Paperflow: research with an LLM that someone else can check"
+# The hero itself is src/components/home/HomeHero.astro (the Hero override). An empty hero turns it on and replaces the page title.
+hero: {}
 ---
 
 import { Steps } from "@astrojs/starlight/components"
@@ -12,7 +11,7 @@ import { NODE_MIN_VERSION, PACKAGE_NAME, PACKAGE_PUBLISHED, REPO_URL, DEMO_REPO_
 import PaperflowCycle from "../../components/home/PaperflowCycle.astro"
 import CycleLink from "../../components/home/CycleLink.astro"
 
-<p class="pf-lede">Paperflow is for researchers who do basic research with an LLM, and for the people who have to check that research afterwards. It runs every study through one cycle and keeps each step as a record, so every number leads back to its data, its rule and its hypothesis.</p>
+<p class="pf-lede">Paperflow runs a study as one cycle: hypothesis, sources, questions, decision rule, data, products, verdict and report. Each step stays on record and is checked before the next one starts. Every number leads back to its data, its rule and its hypothesis, so someone who did not build the study can still follow it.</p>
 
 <dl class="pf-audience not-content">
   <div>
@@ -120,7 +119,7 @@ paperflow viewer my-study           # read the study in a browser
 
 ## A worked example
 
-<a href={DEMO_REPO_URL}><code>paperflow-demo</code></a> is a small simulated study. It tests whether addition is associative in the integers, finite decimals, complex numbers and real numbers, with a 64-bit floating-point control to show that the check can find a counterexample. It holds five hypotheses, six questions, six datasets, three rules, two products and one report section, which together show the whole record chain from hypothesis to question to data to product to report. The mathematical answers are already known; the point is the structure. It is also the validation target for the CLI tests.
+<a href={DEMO_REPO_URL}><code>paperflow-demo</code></a> is a small simulated study. It tests whether addition is associative in the integers, finite decimals, complex numbers and real numbers, with a 64-bit floating-point control to show that the check can find a counterexample. It holds six hypotheses (one of them refuted), seven questions, seven datasets, four rules, three products and two report sections, which together show the whole record chain from hypothesis to question to data to product to report. The mathematical answers are already known; the point is the structure. It is also the validation target for the CLI tests.
 
 ## Status
 

@@ -18,7 +18,10 @@ The site skeleton (architecture) is taken from the Pinshuo docs site (`pinshuo-m
 | --- | --- |
 | `src/content/docs/` | The pages. Groups: `guide/`, `architecture/`, `decisions/`, `faq/`. The home page is `index.mdx` |
 | `src/config/sidebar.ts` | Sidebar builder. The order of groups is `DOCS_SECTIONS`. A group with no page is not shown |
-| `site.config.mjs` | The only file that may name a host or a project link. Also holds `PACKAGE_NAME`, `PACKAGE_PUBLISHED` and `NODE_MIN_VERSION`. Pages import from it |
+| `site.config.mjs` | The only file that may name a host or a project link. Also holds `SITE_SLOGAN`, `SITE_SLOGAN_FEATURES`, `PACKAGE_NAME`, `PACKAGE_PUBLISHED` and `NODE_MIN_VERSION`. Pages import from it |
+| `src/components/site/` | Starlight overrides `SiteTitle`, `Footer` and `Hero`: they add the slogan to the header (wide screens) and to the foot of every page, and `Hero` swaps in the home page hero |
+| `src/components/home/` | Home page parts: the hero (`HomeHero.astro`, facts in `hero-trace.ts`) and the interactive cycle |
+| `src/routeData.ts` | Route middleware: puts the slogan in the home page `<title>` and social title |
 | `astro.config.mjs` | Astro and Starlight configuration |
 | `src/styles/starlight-override.css` | Site CSS. Defines the brand colours `--pf-indigo` (night indigo: the icon and the tint of Starlight's grays) and `--pf-cyan` (signal cyan: Paperflow, the record and its checks; also the Starlight accent), and the role colour `--pf-amber` (the person and the verdict), for both themes. Components use these tokens and do not define their own copies |
 | `src/assets/logo-dark.svg`, `src/assets/logo-light.svg` | The logo next to the site title (Starlight `logo` in `astro.config.mjs`): three stacked sheets fading from signal cyan at the back to paper at the front, with a cyan fold. The gaps between the sheets are cut out with masks, so the mark sits on any ground. The dark file is paper and bright cyan; the light file is night indigo and deep cyan |
@@ -52,6 +55,7 @@ pnpm is pinned in `package.json` (`packageManager`). `pnpm-lock.yaml` is the onl
 - Write only facts that the product repository supports. Planned or undecided items are written as such. Do not invent users, benchmarks, download counts or screenshots.
 - The CLI never builds products and never judges conclusions. Do not write a page that suggests it does. This boundary must stay visible.
 - Do not say the package is published until it is. `PACKAGE_PUBLISHED` in `site.config.mjs` is `false`; flip it when `@neu-dataspark/paperflow` is on npm, and the install text on the home page, the getting-started page and the FAQ changes with it. The package was not on npm on 2026-12-21.
+- The home page hero shows real values from the ASR demo study (`ASR_DEMO_REPO_URL`). They live in `src/components/home/hero-trace.ts`, whose header names the file each value comes from; re-check them when that study changes.
 - `src/content/docs/guide/issue-codes.mdx` mirrors `skills/paperflow/references/issues.md` in the product repository, and `guide/cli-reference.mdx` mirrors the CLI help. When a command, option or issue code changes there, change these pages in the same round.
 - Commands shown in pages must work. Run them against a scratch study before writing them down.
 - Every page has a `title` and a `description` of at most 200 characters. Quote them in the front matter, because a colon breaks unquoted YAML.
