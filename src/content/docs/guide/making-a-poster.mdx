@@ -1,0 +1,95 @@
+---
+title: "Making a poster"
+description: "How Paperflow turns a chosen part of one or more studies into a research poster whose numbers, charts and verdicts lead back to the records."
+sidebar:
+  order: 8
+---
+
+import { DEMO_REPO_URL, SKILLS_URL, VIEWER_REPO_URL } from "../../../../site.config.mjs"
+
+A poster is a second output of a study, next to a paper: one sheet for a conference session, a roadshow or a booth. It has its own root, reads one or more studies and never writes to them, and it does not need a paper.
+
+:::note
+The poster commands are in the main branch of the product repository and not yet in a released version of `@paperflow-org/paperflow`. Until they are released, build the CLI from the repository.
+:::
+
+## What a poster is
+
+A poster is a folder with a `POSTER.yaml`, usually `posters/<name>/`, one folder per poster:
+
+```text
+POSTER.yaml        title, authors, printed size, colours, studies: { alias: relative path }
+panels.yaml        the columns of the poster in order, each with its blocks
+text.md            the poster's own prose, one `## <anchor>` heading per text block
+assets/            diagrams, logos and QR codes: images that are not study products
+snapshots/v1.yaml  hashes of what the poster shows, at a version
+```
+
+A poster shows the results you choose. Unlike a paper it has no scope to account for, and a second poster for another event is another folder. A reference into a study carries the alias from `POSTER.yaml`: `assoc:H-001`, or a cell as `assoc:P-001#key@column`.
+
+## What goes on a panel
+
+| Block | Shows |
+| --- | --- |
+| `text` | A part of `text.md`, plain or as a callout, banner or note |
+| `stats` | Large numbers, each read from a product cell |
+| `product` | A chart, table or image of a study product |
+| `hypotheses` | A card per hypothesis with the verdict recorded in the study. A verdict typed into the poster is an error |
+| `asset` | A diagram, logo or QR code from the poster's own folder |
+| `row` | Two or three blocks side by side |
+
+```yaml
+schema_version: "1.0"
+panels:
+  - title: "Results"
+    blocks:
+      - hypotheses:
+          - {ref: assoc:H-001, label: "Integers are associative"}
+      - stats:
+          - {value: "{{cell:assoc:P-001#integer@n}}", label: "integer triples"}
+      - {product: assoc:P-001, as: chart, chart: violation-rate-by-domain}
+      - {heading: "Limits", text: text.md#limits, style: note}
+```
+
+The rules for numbers and sources are those of a study, and they cover titles, headings and labels too: a number is a `{{cell:...}}` reference or `{{literal: 2}}`, and a source is a `{{cite:...}}` reference. If the poster needs a conclusion that the study does not record, record it in the study first.
+
+A `partial` product may be shown only when `preliminary:` in `POSTER.yaml` says what is preliminary. A stale, failed or unbuilt product blocks the export.
+
+## The flow
+
+```bash
+paperflow poster init posters/roadshow --title "..." --study assoc=../.. --author "..."
+paperflow poster validate posters/roadshow
+paperflow poster status posters/roadshow
+paperflow poster snapshot posters/roadshow
+paperflow poster export posters/roadshow --out index.json
+```
+
+1. **Create.** `poster init` writes the skeleton with four panels on a 36 × 24 in landscape sheet. Change both as the event requires.
+2. **Choose and fill.** Pick the hypotheses and results to show, then fill `panels.yaml` and `text.md`.
+3. **Check.** `poster validate` checks every reference and number; `poster status` lists what the poster shows and what is not `ok`.
+4. **Look at it.** Draw the sheet and cut content until every panel fits.
+5. **Snapshot.** `poster snapshot` records the hash of everything the poster shows, commits that file and tags it `poster/<name>/vN`. Commit the poster and its studies first. A later change to something the poster shows is reported as `W-POSTER-STALE`.
+6. **Export.** `poster export` writes an index of panels, locations and hashes for a typesetting tool.
+
+The <a href={SKILLS_URL}>`write-poster` Skill</a> walks an LLM through these steps. You own the message, the choice of results and the wording.
+
+## Drawing and printing
+
+Paperflow records and checks; **it does not draw the poster**. Any typesetting tool can work from the export index.
+
+<a href={VIEWER_REPO_URL}>Paperflow Viewer</a> draws it without an export. It reads the posters in `posters/` of the study and lists them under **Posters**; each has a sheet at its recorded size, with the panels as columns. It uses the whole sheet: charts take the height their panel has left and the type is enlarged until the fullest panel is full. A block with `as: chart` is drawn from the product's chart declaration, and `as: image` shows the product's drawn file.
+
+```bash
+paperflow viewer path/to/study
+```
+
+Open the sheet and print it from the browser, or save it as PDF, with no margins and background graphics on. A panel whose content does not fit is framed and says by how much; on screen, a panel with room left says so. A poster should explain the work on its own: the question, the method, the results, the limits and where to find the study. A table with many columns rarely fits one column of a poster: show a chart, a few numbers or a smaller table product. A sheet with errors, without a snapshot or changed since it carries a "Draft" label.
+
+A poster that sits outside the study needs its own mount and the `POSTER_DIRS` variable, which `paperflow viewer` does not set. Run the image yourself in that case, as its README describes.
+
+## An example
+
+The <a href={DEMO_REPO_URL}>demo repository</a> has a poster under `posters/associativity/` over its own study: four panels with the recorded verdicts of its six hypotheses, numbers from product cells, one chart and a diagram.
+
+The commands are listed in the [CLI reference](/guide/cli-reference/) and the codes in [Issue codes](/guide/issue-codes/).

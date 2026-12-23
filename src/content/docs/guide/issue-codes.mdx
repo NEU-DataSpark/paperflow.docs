@@ -2,7 +2,7 @@
 title: "Issue codes"
 description: "Every error and warning code that paperflow validate reports, with its cause and the usual fix."
 sidebar:
-  order: 11
+  order: 12
 ---
 
 import { SKILLS_URL } from "../../../../site.config.mjs"
@@ -81,3 +81,13 @@ This page mirrors `references/issues.md` in the <a href={SKILLS_URL}>Skills fold
 | `W-OVERRIDE-SOURCE-CHANGED` | warning | A report section that a paper section replaced has changed since | Read it, follow it or not, then copy the new hash from the message into `overrides_sha256` |
 | `W-PAPER-STALE` | warning | A study object the paper used changed since the latest snapshot. Blocks the export | Update the affected sections, then take a new snapshot |
 | `W-REVIEW-PENDING` | warning | A review comment has no disposition yet. Blocks the export | Decide and respond |
+
+## Poster issues
+
+`paperflow poster validate --json` prints the same shape, with file paths relative to the poster's folder. A poster also reports `E-SCHEMA`, `E-STUDY`, `E-REF`, `E-KEY`, `E-NUMBER`, `E-CHART` and `W-UNVERIFIED` with the meanings above, and `W-NO-GIT` when a snapshot cannot record a commit. A block is named by its place, such as `panels.0.blocks.1`. See [Making a poster](/guide/making-a-poster/).
+
+| Code | Severity | Meaning | Usual action |
+| --- | --- | --- | --- |
+| `E-ASSET` | error | An image that a block or `theme.logo` names is not a file inside the poster's folder | Put it under `assets/` and correct the path |
+| `W-PRODUCT-NOT-OK` | warning | A product the poster shows is stale, partial, failed or not built. Blocks the export. A `partial` one is accepted when `POSTER.yaml` has `preliminary` | Rebuild it in the study; for unfinished work write the `preliminary` note |
+| `W-POSTER-STALE` | warning | A study object or a file of the poster changed since the latest snapshot. Blocks the export | Check the change, commit, then take a new snapshot |

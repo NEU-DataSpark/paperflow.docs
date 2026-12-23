@@ -2,7 +2,7 @@
 title: "CLI reference"
 description: "Every paperflow command, the --json output shape and the exit codes."
 sidebar:
-  order: 10
+  order: 11
 ---
 
 import { DESIGN_DOCS_URL } from "../../../../site.config.mjs"
@@ -94,6 +94,18 @@ A dataset does not name the hypothesis it serves any more (`link D-001 H-001` is
 | `paper export [paper-dir]` | Write the export index of paths and hashes (`--out <file>`). Refused while there are errors, stale inputs, products that are not `ok` or pending comments |
 
 A reference into a study carries the alias from `PAPER.yaml`, such as `assoc:H-001`. The commands never write into a study.
+
+### Make a poster
+
+`paperflow poster <command> [poster-dir]` works on a poster: a folder with a `POSTER.yaml` that reads one or more studies and never writes to them. The folder defaults to the current one. These commands are not yet in a released version. See [Making a poster](/guide/making-a-poster/).
+
+| Command | What it does |
+| --- | --- |
+| `poster init [poster-dir]` | Create the folder skeleton of a poster with four panels. Options: `--study alias=path` and `--author` (repeat for several), `--name`, `--title` (required), `--subtitle`, `--event`, `--language` |
+| `poster validate [poster-dir]` | Check the poster and every reference into its studies. Exits `1` on errors |
+| `poster status [poster-dir]` | Show what the poster displays, what is not `ok` and what changed since the latest snapshot |
+| `poster snapshot [poster-dir]` | Write `snapshots/vN.yaml`, commit it and tag it. Options: `--force` (take it over uncommitted changes, marked dirty), `--push`, `--trailer <line>` |
+| `poster export [poster-dir]` | Write the export index of panels, locations and hashes (`--out <file>`). Refused while there are errors, products that are not `ok`, a stale snapshot or none |
 
 ### View in a browser
 
