@@ -1,15 +1,15 @@
 ---
-// The Paperflow cycle, drawn as three lanes around a gate: the person decides (outer ring), the LLM works (middle ring)
-// and Paperflow checks (inner ring). Without JavaScript the panel is a plain list of every stage, so nothing is hidden.
-import { ALL_ITEMS, LANES, OUTSIDE, STAGES, type CycleItem } from "./cycle.ts"
+// The three phases of Paperflow. A switch at the top picks research, paper or poster; below it one ring at a time is drawn as three lanes
+// around a gate: the person decides (outer ring), the LLM works (middle ring) and Paperflow checks (inner ring). A flow that repeats is a
+// closed ring, a first release is an open arc. Without JavaScript the panel is a plain list of every step, so nothing is hidden.
+import { LANES, type CycleItem } from "./cycle.ts"
+import { PHASES, type Flow, type Phase } from "./flows.ts"
 
 const CX = 400
 const CY = 350
 const RING = { person: 238, llm: 206, cli: 174 } as const
 const TRACK = 274
-const STEP = 360 / STAGES.length
-const START = 180 // stage 1 sits at nine o'clock, so the report and the presentation sit at the bottom, above the satellites
-const FREEZE_AFTER = STAGES.findIndex((stage) => stage.id === "rule")
+const OPEN_SWEEP = 270
 
 const rad = (deg: number) => (deg * Math.PI) / 180
 const point = (r: number, deg: number) => [CX + r * Math.cos(rad(deg)), CY + r * Math.sin(rad(deg))] as const
@@ -17,153 +17,257 @@ const fmt = (n: number) => Number(n.toFixed(2))
 const arc = (r: number, from: number, to: number) => {
   const [x0, y0] = point(r, from)
   const [x1, y1] = point(r, to)
-  return `M${fmt(x0)} ${fmt(y0)}A${r} ${r} 0 0 1 ${fmt(x1)} ${fmt(y1)}`
+  return `M${fmt(x0)} ${fmt(y0)}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${fmt(x1)} ${fmt(y1)}`
 }
-const angleOf = (index: number) => START + index * STEP
-
-const stages = STAGES.map((stage, index) => {
-  const angle = angleOf(index)
-  const cos = Math.cos(rad(angle))
-  const sin = Math.sin(rad(angle))
-  const vertical = Math.abs(sin) > 0.8
-  const [nx, ny] = point(TRACK, angle)
-  const [lx, ly] = point(vertical ? 318 : 306, angle)
-  const anchor = vertical ? "middle" : cos > 0 ? "start" : "end"
-  return { ...stage, index, angle, nx, ny, lx, ly, anchor }
-})
-
-// Direction marks between stages, pointing clockwise. The gap after the rule holds the freeze mark instead.
-const chevrons = STAGES.map((_, index) => angleOf(index) + STEP / 2)
-  .filter((_, index) => index !== FREEZE_AFTER)
-  .map((angle) => {
-    const [x, y] = point(TRACK, angle)
-    return { x: fmt(x), y: fmt(y), rotate: fmt(angle + 90) }
-  })
-const freezeAngle = angleOf(FREEZE_AFTER) + STEP / 2
-const [fx0, fy0] = point(RING.cli - 20, freezeAngle)
-const [fx1, fy1] = point(TRACK + 8, freezeAngle)
-const [flx, fly] = point(330, freezeAngle)
-
-const viewerStage = stages.find((stage) => stage.id === "presentation")!
-const paperStage = stages.find((stage) => stage.id === "report")!
-const satellites = [
-  { item: OUTSIDE[0], x: viewerStage.lx - 200, from: viewerStage },
-  { item: OUTSIDE[1], x: paperStage.lx - 40, from: paperStage },
-]
 
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 const inline = (text: string) => escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>")
 
-const stepLabel = (item: CycleItem) => {
-  if (item.kind === "stage") return `Stage ${STAGES.indexOf(item) + 1} of ${STAGES.length}`
+const stepLabel = (phase: Phase, item: CycleItem, flow?: Flow) => {
+  if (flow) return `${phase.unit} ${flow.stages.indexOf(item) + 1} of ${flow.stages.length}`
   if (item.kind === "gate") return "At the centre, after every change"
-  return "Outside the loop, read-only"
+  return "Outside the ring, read-only"
 }
-const first = STAGES[0]
+
+const draw = (phase: Phase, flow: Flow) => {
+  const count = flow.stages.length
+  const step = flow.closed ? 360 / count : OPEN_SWEEP / (count - 1)
+  // A closed ring starts at nine o'clock. An open arc leaves its gap on that side.
+  const start = flow.closed ? 180 : 180 + (360 - OPEN_SWEEP) / 2
+  const freezeAfter = flow.stages.findIndex((stage) => stage.id === "rule")
+
+  const stages = flow.stages.map((stage, index) => {
+    const angle = start + index * step
+    const cos = Math.cos(rad(angle))
+    const sin = Math.sin(rad(angle))
+    const vertical = Math.abs(sin) > 0.8
+    const [nx, ny] = point(TRACK, angle)
+    const [lx, ly] = point(vertical ? 318 : 306, angle)
+    const anchor = vertical ? "middle" : cos > 0 ? "start" : "end"
+    return { ...stage, index, angle, nx, ny, lx, ly, anchor }
+  })
+
+  // Direction marks between steps, pointing clockwise. The gap after the rule holds the freeze mark instead.
+  const chevrons = stages
+    .slice(0, flow.closed ? count : count - 1)
+    .filter((stage) => stage.index !== freezeAfter)
+    .map((stage) => {
+      const angle = stage.angle + step / 2
+      const [x, y] = point(TRACK, angle)
+      return { x: fmt(x), y: fmt(y), rotate: fmt(angle + 90) }
+    })
+
+  let freeze
+  if (freezeAfter !== -1) {
+    const angle = stages[freezeAfter].angle + step / 2
+    const [x0, y0] = point(RING.cli - 20, angle)
+    const [x1, y1] = point(TRACK + 8, angle)
+    const [x, y] = point(330, angle)
+    freeze = { x0: fmt(x0), y0: fmt(y0), x1: fmt(x1), y1: fmt(y1), x: fmt(x), y: fmt(y) }
+  }
+
+  // Boxes under the ring. The research ring has the viewer and, beside it, the two ways on to the other phases.
+  const boxes = phase.outside.map((item, index) => ({ item, x: index === 0 ? 102 : 458 }))
+  const viewerFrom = phase.id === "research" ? stages.find((stage) => stage.id === "presentation") : undefined
+  const doors = phase.id === "research" ? PHASES.filter((other) => other.id !== "research").map((other, index) => ({ phase: other, x: 458 + index * 125 })) : []
+
+  return {
+    phase,
+    flow,
+    stages,
+    chevrons,
+    freeze,
+    boxes,
+    viewerFrom,
+    doors,
+    track: flow.closed ? undefined : arc(TRACK, stages[0].angle, stages[count - 1].angle),
+    step,
+    pill: phase.planned ? 130 : Math.max(184, phase.command.length * 9 + 24),
+  }
+}
+
+const rings = PHASES.flatMap((phase) => phase.flows.map((flow) => draw(phase, flow)))
+
+// Every panel once: the steps of each flow, then the gate and the boxes that the flows of a phase share.
+const groups = PHASES.map((phase) => ({
+  phase,
+  items: [
+    ...phase.flows.flatMap((flow) => flow.stages.map((item) => ({ item, flow, flows: flow.id }))),
+    ...[phase.gate, ...phase.outside].map((item) => ({ item, flow: undefined, flows: phase.flows.map((flow) => flow.id).join(" ") })),
+  ],
+}))
+const first = PHASES[0].flows[0].stages[0]
 ---
 
 <figure class="pf-cycle not-content" id="paperflow-cycle" data-pf-cycle data-lens="roles" aria-labelledby="pf-cycle-caption">
   <figcaption id="pf-cycle-caption" class="pf-cycle__caption">
-    <span>The Paperflow cycle.</span> Select a stage on the ring, or use the arrow keys. The three rings show who acts at each stage, and the centre is the check every change goes through.
+    <span>From study to presentation.</span> Pick a phase, then select a step on its ring or use the arrow keys. The three rings show who acts at each step, and the centre is the check every change goes through.
   </figcaption>
 
-  <div class="pf-cycle__stage">
-    <svg class="pf-cycle__svg" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" aria-labelledby="pf-cycle-svg-title">
-      <title id="pf-cycle-svg-title">The Paperflow cycle: ten stages around the validate gate, with Paperflow Viewer and the paper flow reading the study</title>
-
-      <g class="pf-legend" aria-hidden="true">
-        {
-          LANES.map((lane, index) => (
-            <g transform={`translate(24 ${32 + index * 26})`} data-lane-key={lane.id}>
-              <rect class={`pf-swatch pf-swatch--${lane.id}`} x="0" y="-9" width="26" height="12" rx="3" />
-              <text class="pf-legend__text" x="36" y="1">
-                {lane.label}
-              </text>
-            </g>
-          ))
-        }
-      </g>
-
-      <circle class="pf-track" cx={CX} cy={CY} r={TRACK} aria-hidden="true" />
-      {chevrons.map((c) => <path class="pf-chevron" d="M-4 -5 L3 0 L-4 5" transform={`translate(${c.x} ${c.y}) rotate(${c.rotate})`} aria-hidden="true" />)}
-
-      <g class="pf-freeze" aria-hidden="true">
-        <line x1={fmt(fx0)} y1={fmt(fy0)} x2={fmt(fx1)} y2={fmt(fy1)} />
-        <g transform={`translate(${fmt(flx)} ${fmt(fly)})`}>
-          <rect class="pf-freeze__body" x="-7" y="-2" width="14" height="11" rx="2" />
-          <path class="pf-freeze__shackle" d="M-4 -2 V-6 A4 4 0 0 1 4 -6 V-2" />
-          <text class="pf-freeze__text" x="14" y="2">rule frozen</text>
-          <text class="pf-freeze__text" x="14" y="17">before data</text>
-        </g>
-      </g>
-
-      <g class="pf-selection" data-pf-selection aria-hidden="true" style={`transform: rotate(${fmt(angleOf(0) + 90)}deg)`}>
-        <circle cx={CX} cy={CY - TRACK} r="25" />
-      </g>
-
-      <g role="tablist" aria-label="Stages of the Paperflow cycle" aria-orientation="horizontal" data-pf-tablist>
-        {
-          stages.map((stage) => (
-            <g
-              class="pf-tab pf-tab--stage"
-              role="tab"
-              id={`cycle-tab-${stage.id}`}
-              aria-controls={`cycle-${stage.id}`}
-              aria-selected={stage.id === first.id ? "true" : "false"}
-              aria-label={`Stage ${stage.index + 1}: ${stage.name}`}
-              tabindex={stage.id === first.id ? "0" : "-1"}
-              data-item={stage.id}
-              data-angle={stage.angle}
-            >
-              {LANES.map((lane) => (
-                <path class={`pf-arc pf-arc--${lane.id}`} d={arc(RING[lane.id], stage.angle - STEP / 2 + 2, stage.angle + STEP / 2 - 2)} />
-              ))}
-              <circle class="pf-node" cx={fmt(stage.nx)} cy={fmt(stage.ny)} r="17" />
-              <text class="pf-node__num" x={fmt(stage.nx)} y={fmt(stage.ny)}>
-                {stage.index + 1}
-              </text>
-              <text class="pf-label" x={fmt(stage.lx)} y={fmt(stage.ly)} text-anchor={stage.anchor}>
-                <tspan class="pf-label__long">{stage.name}</tspan>
-              </text>
-            </g>
-          ))
-        }
-
-        <g class="pf-tab pf-tab--gate" role="tab" id="cycle-tab-gate" aria-controls="cycle-gate" aria-selected="false" aria-label="The gate: paperflow validate" tabindex="-1" data-item="gate">
-          <circle class="pf-core" cx={CX} cy={CY} r="150" />
-          <circle class="pf-core__ring" data-pf-gate-ring cx={CX} cy={CY} r="138" />
-          <text class="pf-core__step" x={CX} y={CY - 52} data-pf-center-step>
-            {stepLabel(first)}
-          </text>
-          <text class="pf-core__name" x={CX} y={CY - 6} data-pf-center-name>
-            {first.name}
-          </text>
-          <text class="pf-core__hint" x={CX} y={CY + 42}>after every change</text>
-          <rect class="pf-core__pill" x={CX - 92} y={CY + 58} width="184" height="34" rx="17" />
-          <text class="pf-core__cmd" x={CX} y={CY + 76}>paperflow validate</text>
-        </g>
-
-        {
-          satellites.map(({ item, x, from }) => (
-            <g class="pf-tab pf-tab--outside" role="tab" id={`cycle-tab-${item.id}`} aria-controls={`cycle-${item.id}`} aria-selected="false" aria-label={`${item.name}, outside the loop, read-only`} tabindex="-1" data-item={item.id}>
-              <line class="pf-tether" x1={fmt(from.lx)} y1={fmt(from.ly + 14)} x2={fmt(from.lx)} y2="700" />
-              <rect class="pf-sat" x={fmt(x)} y="700" width="240" height="76" rx="14" />
-              <text class="pf-sat__name" x={fmt(x + 20)} y="731">
-                {item.name}
-              </text>
-              <text class="pf-sat__note" x={fmt(x + 20)} y="756">
-                reads the study, never writes
-              </text>
-            </g>
-          ))
-        }
-      </g>
+  <div class="pf-phases" role="group" aria-label="Phase" data-pf-enhanced-only hidden>
+    {
+      PHASES.map((phase) => (
+        <button type="button" class={`pf-phase pf-phase--${phase.id}`} data-phase-button={phase.id} aria-pressed={phase.id === "research" ? "true" : "false"}>
+          <span class="pf-phase__name">
+            {phase.name}
+            {phase.planned && <span class="pf-planned">Planned</span>}
+          </span>
+          <span class="pf-phase__pain">{phase.pain}</span>
+        </button>
+      ))
+    }
+    <svg class="pf-fork" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M2 50 C30 50 30 25 58 25" />
+      <path class="pf-fork__planned" d="M2 50 C30 50 30 75 58 75" />
     </svg>
+  </div>
+
+  {
+    PHASES.map((phase) => (
+      <p class="pf-intro" data-phase-intro={phase.id} data-active={phase.id === "research" ? "" : undefined} data-pf-enhanced-only hidden set:html={inline(phase.intro)} />
+    ))
+  }
+
+  <div class="pf-cycle__stage">
+    {
+      PHASES.filter((phase) => phase.flows.length > 1).map((phase) => (
+        <div class="pf-switch pf-flows" role="group" aria-label={`Part of the ${phase.name.toLowerCase()} phase`} data-flow-switch={phase.id} data-pf-enhanced-only hidden>
+          {phase.flows.map((flow) => (
+            <button type="button" data-flow-button={flow.id} aria-pressed={flow === phase.flows[0] ? "true" : "false"}>
+              {flow.label}
+            </button>
+          ))}
+        </div>
+      ))
+    }
+
+    {
+      rings.map(({ phase, flow, stages, chevrons, freeze, boxes, viewerFrom, doors, track, step, pill }) => (
+        <svg
+          class:list={["pf-cycle__svg", { "pf-cycle__svg--planned": phase.planned }]}
+          viewBox="0 0 800 800"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-labelledby={`pf-ring-${flow.id}`}
+          data-flow={flow.id}
+          data-phase={phase.id}
+          data-active={flow.id === "research" ? "" : undefined}
+        >
+          <title id={`pf-ring-${flow.id}`}>
+            {phase.name}
+            {phase.planned && " (planned)"}, {flow.label.toLowerCase()}: {stages.length} steps {flow.closed ? "in a loop" : "run once"} around the validate check
+          </title>
+
+          <g class="pf-legend" aria-hidden="true">
+            {LANES.map((lane, index) => (
+              <g transform={`translate(24 ${32 + index * 26})`}>
+                <rect class={`pf-swatch pf-swatch--${lane.id}`} x="0" y="-9" width="26" height="12" rx="3" />
+                <text class="pf-legend__text" x="36" y="1">
+                  {lane.label}
+                  {phase.planned && lane.id === "cli" && " (planned)"}
+                </text>
+              </g>
+            ))}
+          </g>
+
+          {track ? <path class="pf-track" d={track} aria-hidden="true" /> : <circle class="pf-track" cx={CX} cy={CY} r={TRACK} aria-hidden="true" />}
+          {!flow.closed && (
+            <text class="pf-once" x={CX - TRACK} y={CY} aria-hidden="true">
+              runs once
+            </text>
+          )}
+          {chevrons.map((c) => (
+            <path class="pf-chevron" d="M-4 -5 L3 0 L-4 5" transform={`translate(${c.x} ${c.y}) rotate(${c.rotate})`} aria-hidden="true" />
+          ))}
+
+          {freeze && (
+            <g class="pf-freeze" aria-hidden="true">
+              <line x1={freeze.x0} y1={freeze.y0} x2={freeze.x1} y2={freeze.y1} />
+              <g transform={`translate(${freeze.x} ${freeze.y})`}>
+                <rect class="pf-freeze__body" x="-7" y="-2" width="14" height="11" rx="2" />
+                <path class="pf-freeze__shackle" d="M-4 -2 V-6 A4 4 0 0 1 4 -6 V-2" />
+                <text class="pf-freeze__text" x="14" y="2">rule frozen</text>
+                <text class="pf-freeze__text" x="14" y="17">before data</text>
+              </g>
+            </g>
+          )}
+
+          <g class="pf-selection" data-pf-selection aria-hidden="true" style={`transform: rotate(${fmt(stages[0].angle + 90)}deg)`}>
+            <circle cx={CX} cy={CY - TRACK} r="25" />
+          </g>
+
+          <g role="tablist" aria-label={`${phase.name}: ${flow.label.toLowerCase()}`} aria-orientation="horizontal">
+            {stages.map((stage) => (
+              <g
+                class="pf-tab pf-tab--stage"
+                role="tab"
+                id={`cycle-tab-${stage.id}`}
+                aria-controls={`cycle-${stage.id}`}
+                aria-selected={stage.index === 0 ? "true" : "false"}
+                aria-label={`${phase.unit} ${stage.index + 1}: ${stage.name}`}
+                tabindex={stage.index === 0 ? "0" : "-1"}
+                data-item={stage.id}
+                data-angle={stage.angle}
+              >
+                {LANES.map((lane) => (
+                  <path class={`pf-arc pf-arc--${lane.id}`} d={arc(RING[lane.id], stage.angle - step / 2 + 2, stage.angle + step / 2 - 2)} />
+                ))}
+                <circle class="pf-node" cx={fmt(stage.nx)} cy={fmt(stage.ny)} r="17" />
+                <text class="pf-node__num" x={fmt(stage.nx)} y={fmt(stage.ny)}>
+                  {stage.index + 1}
+                </text>
+                <text class="pf-label" x={fmt(stage.lx)} y={fmt(stage.ly)} text-anchor={stage.anchor}>
+                  {stage.name}
+                </text>
+              </g>
+            ))}
+
+            <g class="pf-tab pf-tab--gate" role="tab" aria-controls={`cycle-${phase.gate.id}`} aria-selected="false" aria-label={phase.gate.name} tabindex="-1" data-item={phase.gate.id}>
+              <circle class="pf-core" cx={CX} cy={CY} r="150" />
+              <circle class="pf-core__ring" data-pf-gate-ring cx={CX} cy={CY} r="138" />
+              <text class="pf-core__step" x={CX} y={CY - 52} data-pf-center-step>
+                {stepLabel(phase, flow.stages[0], flow)}
+              </text>
+              <text class="pf-core__name" x={CX} y={CY - 6} data-pf-center-name>
+                {stages[0].name}
+              </text>
+              <text class="pf-core__hint" x={CX} y={CY + 42}>after every change</text>
+              <rect class="pf-core__pill" x={CX - pill / 2} y={CY + 58} width={pill} height="34" rx="17" />
+              <text class="pf-core__cmd" x={CX} y={CY + 76}>
+                {phase.planned ? "planned" : phase.command}
+              </text>
+            </g>
+
+            {boxes.map(({ item, x }) => (
+              <g class="pf-tab pf-tab--outside" role="tab" aria-controls={`cycle-${item.id}`} aria-selected="false" aria-label={`${item.name}, outside the ring`} tabindex="-1" data-item={item.id}>
+                {viewerFrom && <line class="pf-tether" x1={fmt(viewerFrom.lx)} y1={fmt(viewerFrom.ly + 14)} x2={fmt(viewerFrom.lx)} y2="700" />}
+                <rect class="pf-sat" x={x} y="700" width="240" height="76" rx="14" />
+                <text class="pf-sat__name" x={x + 20} y="731">
+                  {item.name}
+                </text>
+                <text class="pf-sat__note" x={x + 20} y="756">
+                  {item.note}
+                </text>
+              </g>
+            ))}
+          </g>
+
+          {doors.map((door) => (
+            <g class:list={["pf-door", { "pf-door--planned": door.phase.planned }]} role="button" aria-label={`Go to the ${door.phase.name.toLowerCase()} phase`} tabindex="0" data-phase-door={door.phase.id}>
+              <rect class="pf-sat" x={door.x} y="700" width="115" height="76" rx="14" />
+              <text class="pf-sat__name" x={door.x + 16} y="731">
+                {door.phase.name}
+              </text>
+              <path class="pf-door__arrow" d={`M${door.x + 16} 751h22m-7 -6 7 6 -7 6`} />
+            </g>
+          ))}
+        </svg>
+      ))
+    }
   </div>
 
   <div class="pf-cycle__panel">
     <div class="pf-cycle__toolbar" data-pf-enhanced-only hidden>
-      <div class="pf-lens" role="group" aria-label="What the panel shows">
+      <div class="pf-switch pf-lens" role="group" aria-label="What the panel shows">
         <button type="button" data-lens-button="roles" aria-pressed="true">Who does what</button>
         <button type="button" data-lens-button="prevents" aria-pressed="false">What it prevents</button>
         <button type="button" data-lens-button="commands" aria-pressed="false">Commands</button>
@@ -172,50 +276,75 @@ const first = STAGES[0]
 
     <div class="pf-cycle__items" data-pf-items>
       {
-        ALL_ITEMS.map((item) => (
-          <section class={`pf-item pf-item--${item.kind}`} id={`cycle-${item.id}`} role="tabpanel" aria-labelledby={`cycle-tab-${item.id}`} data-panel={item.id} data-active={item.id === first.id ? "" : undefined}>
-            <p class="pf-item__step">{stepLabel(item)}</p>
-            <h3 class="pf-item__name">{item.name}</h3>
-            <p class="pf-item__summary" set:html={inline(item.summary)} />
-
-            <dl class="pf-roles" data-lens-body="roles">
-              {LANES.map((lane) => (
-                <div class="pf-roles__row" data-lane={lane.id}>
-                  <dt>
-                    <span class={`pf-swatch-dot pf-swatch-dot--${lane.id}`} aria-hidden="true" />
-                    {lane.label}
-                  </dt>
-                  <dd set:html={inline(item.roles[lane.id])} />
-                </div>
-              ))}
-            </dl>
-
-            <div class="pf-prevents" data-lens-body="prevents">
-              <p class="pf-prevents__label">What it prevents</p>
-              <p set:html={inline(item.prevents)} />
-            </div>
-
-            <div class="pf-commands" data-lens-body="commands">
-              <pre set:text={item.commands.join("\n")} />
-              <p class="pf-commands__skill">
-                Skill: <code>{item.skill}</code>
+        groups.map(({ phase, items }) => (
+          <>
+            <div class="pf-group" id={`cycle-${phase.id}`}>
+              <p class="pf-group__name">
+                {phase.name}
+                {phase.planned && <span class="pf-planned">Planned</span>}
               </p>
+              <p class="pf-group__intro" set:html={inline(phase.intro)} />
             </div>
-          </section>
+            {items.map(({ item, flow, flows }) => (
+              <section
+                class={`pf-item pf-item--${item.kind}`}
+                id={`cycle-${item.id}`}
+                role="tabpanel"
+                aria-label={item.name}
+                data-panel={item.id}
+                data-flows={flows}
+                data-active={item === first ? "" : undefined}
+              >
+                <p class="pf-item__step">
+                  {stepLabel(phase, item, flow)}
+                  {phase.planned && <span class="pf-planned">Planned</span>}
+                </p>
+                <h3 class="pf-item__name">{item.name}</h3>
+                <p class="pf-item__summary" set:html={inline(item.summary)} />
+
+                <dl class="pf-roles" data-lens-body="roles">
+                  {LANES.map((lane) => (
+                    <div class="pf-roles__row" data-lane={lane.id}>
+                      <dt>
+                        <span class={`pf-swatch-dot pf-swatch-dot--${lane.id}`} aria-hidden="true" />
+                        {lane.label}
+                      </dt>
+                      <dd set:html={inline(item.roles[lane.id])} />
+                    </div>
+                  ))}
+                </dl>
+
+                <div class="pf-prevents" data-lens-body="prevents">
+                  <p class="pf-prevents__label">What it prevents</p>
+                  <p set:html={inline(item.prevents)} />
+                </div>
+
+                <div class="pf-commands" data-lens-body="commands">
+                  {item.commands.length > 0 && <pre set:text={item.commands.join("\n")} />}
+                  {item.commands.length === 0 && <p class="pf-commands__skill">{phase.planned ? "Planned: no command is released yet." : "No command of its own."}</p>}
+                  {item.skill && (
+                    <p class="pf-commands__skill">
+                      Skill: <code>{item.skill}</code>
+                    </p>
+                  )}
+                </div>
+              </section>
+            ))}
+          </>
         ))
       }
     </div>
 
     <div class="pf-cycle__controls" data-pf-enhanced-only hidden>
-      <button type="button" class="pf-btn" data-pf-prev aria-label="Previous stage">
+      <button type="button" class="pf-btn" data-pf-prev aria-label="Previous step">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
       </button>
       <button type="button" class="pf-btn pf-btn--play" data-pf-play aria-pressed="false">
         <svg class="pf-icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" /></svg>
         <svg class="pf-icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9" /></svg>
-        <span data-pf-play-label>Play the loop</span>
+        <span data-pf-play-label>Play</span>
       </button>
-      <button type="button" class="pf-btn" data-pf-next aria-label="Next stage">
+      <button type="button" class="pf-btn" data-pf-next aria-label="Next step">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
       </button>
       <button type="button" class="pf-btn pf-btn--quiet" data-pf-list aria-pressed="false">Show all as a list</button>
@@ -229,66 +358,106 @@ const first = STAGES[0]
   const PLAY_MS = 3600
 
   for (const root of document.querySelectorAll<HTMLElement>("[data-pf-cycle]")) {
-    const tabs = Array.from(root.querySelectorAll<SVGGElement>("[role=tab][data-item]"))
-    const stageTabs = tabs.filter((tab) => tab.dataset.angle !== undefined)
-    const panels = new Map(Array.from(root.querySelectorAll<HTMLElement>("[data-panel]")).map((panel) => [panel.dataset.panel!, panel]))
-    const selection = root.querySelector<SVGGElement>("[data-pf-selection]")!
-    const gateRing = root.querySelector<SVGCircleElement>("[data-pf-gate-ring]")!
-    const centerStep = root.querySelector<SVGTextElement>("[data-pf-center-step]")!
-    const centerName = root.querySelector<SVGTextElement>("[data-pf-center-name]")!
+    const all = <T extends Element>(selector: string, from: ParentNode = root) => Array.from(from.querySelectorAll<T>(selector))
+    const rings = all<SVGSVGElement>("svg[data-flow]").map((svg) => {
+      const tabs = all<SVGGElement>("[role=tab][data-item]", svg)
+      const stageTabs = tabs.filter((tab) => tab.dataset.angle !== undefined)
+      return {
+        id: svg.dataset.flow!,
+        phase: svg.dataset.phase!,
+        svg,
+        tabs,
+        stageTabs,
+        selection: svg.querySelector<SVGGElement>("[data-pf-selection]")!,
+        gateRing: svg.querySelector<SVGCircleElement>("[data-pf-gate-ring]")!,
+        centerStep: svg.querySelector<SVGTextElement>("[data-pf-center-step]")!,
+        centerName: svg.querySelector<SVGTextElement>("[data-pf-center-name]")!,
+        open: svg.querySelector(".pf-once") !== null,
+        current: stageTabs[0].dataset.item!,
+        turn: Number(stageTabs[0].dataset.angle) + 90, // rotation of the selection ring, kept unwrapped so it always travels forward
+      }
+    })
+    type Ring = (typeof rings)[number]
+
+    const panels = new Map(all<HTMLElement>("[data-panel]").map((panel) => [panel.dataset.panel!, panel]))
     const playButton = root.querySelector<HTMLButtonElement>("[data-pf-play]")!
     const playLabel = root.querySelector<HTMLElement>("[data-pf-play-label]")!
     const listButton = root.querySelector<HTMLButtonElement>("[data-pf-list]")!
     const live = root.querySelector<HTMLElement>("[data-pf-live]")!
 
     root.dataset.enhanced = ""
-    for (const el of root.querySelectorAll<HTMLElement>("[data-pf-enhanced-only]")) el.hidden = false
+    for (const el of all<HTMLElement>("[data-pf-enhanced-only]")) el.hidden = false
 
-    let current = tabs[0].dataset.item!
-    let turn = Number(stageTabs[0].dataset.angle) + 90 // rotation of the selection ring, kept unwrapped so it always travels forward
+    let ring: Ring = rings[0]
     let timer: number | undefined
+    // The flow each phase was last on, so that coming back to a phase shows the same ring.
+    const lastFlow = new Map<string, Ring>()
+    for (const r of rings) if (!lastFlow.has(r.phase)) lastFlow.set(r.phase, r)
 
-    const rotateTo = (target: number, forward: boolean) => {
-      let delta = (((target - turn) % 360) + 360) % 360
+    const has = (r: Ring, id: string) => r.tabs.some((tab) => tab.dataset.item === id)
+    const ringFor = (id: string) => (has(ring, id) ? ring : rings.find((r) => has(r, id)))
+
+    const rotateTo = (r: Ring, target: number, forward: boolean) => {
+      let delta = (((target - r.turn) % 360) + 360) % 360
       if (!forward && delta > 180) delta -= 360
-      turn += delta
-      selection.style.transform = `rotate(${turn}deg)`
-      gateRing.style.transform = `rotate(${turn / 3}deg)`
+      r.turn += delta
+      r.selection.style.transform = `rotate(${r.turn}deg)`
+      r.gateRing.style.transform = `rotate(${r.turn / 3}deg)`
+    }
+
+    const showRing = (next: Ring) => {
+      ring = next
+      lastFlow.set(ring.phase, ring)
+      for (const r of rings) r.svg.toggleAttribute("data-active", r === ring)
+      for (const el of all<HTMLElement>("[data-phase-button]")) el.setAttribute("aria-pressed", String(el.dataset.phaseButton === ring.phase))
+      for (const el of all<HTMLElement>("[data-phase-intro]")) el.toggleAttribute("data-active", el.dataset.phaseIntro === ring.phase)
+      for (const el of all<HTMLElement>("[data-flow-switch]")) el.toggleAttribute("data-active", el.dataset.flowSwitch === ring.phase)
+      for (const el of all<HTMLElement>("[data-flow-button]")) el.setAttribute("aria-pressed", String(el.dataset.flowButton === ring.id))
+      for (const panel of panels.values()) panel.toggleAttribute("data-in-flow", panel.dataset.flows!.split(" ").includes(ring.id))
     }
 
     const select = (id: string, options: { focus?: boolean; announce?: boolean; forward?: boolean } = {}) => {
-      const tab = tabs.find((t) => t.dataset.item === id)
+      const target = ringFor(id)
       const panel = panels.get(id)
-      if (!tab || !panel) return
-      current = id
-      for (const t of tabs) {
+      if (!target || !panel) return
+      if (target !== ring) showRing(target)
+      const tab = ring.tabs.find((t) => t.dataset.item === id)!
+      ring.current = id
+      for (const t of ring.tabs) {
         const on = t === tab
         t.setAttribute("aria-selected", on ? "true" : "false")
         t.setAttribute("tabindex", on ? "0" : "-1")
       }
       for (const [key, p] of panels) p.toggleAttribute("data-active", key === id)
       const isStage = tab.dataset.angle !== undefined
-      root.dataset.kind = isStage ? "stage" : id === "gate" ? "gate" : "outside"
-      if (isStage) rotateTo(Number(tab.dataset.angle) + 90, options.forward ?? false)
-      centerStep.textContent = panel.querySelector(".pf-item__step")?.textContent ?? ""
-      centerName.textContent = isStage ? (panel.querySelector(".pf-item__name")?.textContent ?? "") : id === "gate" ? "validate" : (panel.querySelector(".pf-item__name")?.textContent ?? "")
-      centerName.toggleAttribute("data-long", (centerName.textContent ?? "").length > 13)
+      const isGate = tab.classList.contains("pf-tab--gate")
+      root.dataset.kind = isStage ? "stage" : isGate ? "gate" : "outside"
+      if (isStage) rotateTo(ring, Number(tab.dataset.angle) + 90, options.forward ?? false)
+      const step = panel.querySelector(".pf-item__step")?.firstChild?.textContent?.trim() ?? ""
+      const name = panel.querySelector(".pf-item__name")?.textContent ?? ""
+      ring.centerStep.textContent = step
+      ring.centerName.textContent = isGate ? "validate" : name
+      ring.centerName.toggleAttribute("data-long", ring.centerName.textContent!.length > 13)
       if (options.focus) tab.focus({ preventScroll: true })
-      if (options.announce) live.textContent = `${panel.querySelector(".pf-item__step")?.textContent}: ${panel.querySelector(".pf-item__name")?.textContent}`
+      if (options.announce) live.textContent = `${step}: ${name}`
     }
 
-    const indexOf = (id: string) => tabs.findIndex((t) => t.dataset.item === id)
-    // Previous, next and Play walk the ten stages; from the gate or a satellite they return to the ring.
+    // Previous, next and Play walk the steps of the ring shown; from the gate or a box they return to it.
+    // Going forward past the end of a first release leads into the rounds that follow it.
     const step = (by: number) => {
-      const stageIndex = stageTabs.findIndex((t) => t.dataset.item === current)
-      const from = stageIndex === -1 ? (by > 0 ? -1 : 0) : stageIndex
-      const next = (from + by + stageTabs.length) % stageTabs.length
-      select(stageTabs[next].dataset.item!, { announce: true, forward: by > 0 })
+      const index = ring.stageTabs.findIndex((t) => t.dataset.item === ring.current)
+      const count = ring.stageTabs.length
+      if (by > 0 && ring.open && index === count - 1) {
+        const rounds = rings[rings.indexOf(ring) + 1]
+        return select(rounds.stageTabs[0].dataset.item!, { announce: true, forward: true })
+      }
+      const from = index === -1 ? (by > 0 ? -1 : 0) : index
+      select(ring.stageTabs[(from + by + count) % count].dataset.item!, { announce: true, forward: by > 0 })
     }
-    // The arrow keys walk every tab: the ten stages, then the gate, then the two satellites.
+    // The arrow keys walk every tab of the ring: the steps, then the gate, then the boxes.
     const move = (by: number) => {
-      const next = (indexOf(current) + by + tabs.length) % tabs.length
-      select(tabs[next].dataset.item!, { focus: true, announce: true, forward: by > 0 })
+      const index = ring.tabs.findIndex((t) => t.dataset.item === ring.current)
+      select(ring.tabs[(index + by + ring.tabs.length) % ring.tabs.length].dataset.item!, { focus: true, announce: true, forward: by > 0 })
     }
 
     const stop = () => {
@@ -296,7 +465,7 @@ const first = STAGES[0]
       window.clearInterval(timer)
       timer = undefined
       playButton.setAttribute("aria-pressed", "false")
-      playLabel.textContent = "Play the loop"
+      playLabel.textContent = "Play"
     }
     const play = () => {
       if (timer !== undefined) return stop()
@@ -306,27 +475,50 @@ const first = STAGES[0]
       timer = window.setInterval(() => step(1), PLAY_MS)
     }
 
-    for (const tab of tabs) {
-      tab.addEventListener("click", () => {
-        stop()
-        select(tab.dataset.item!, { focus: true, announce: true })
-      })
-      tab.addEventListener("keydown", (event) => {
-        const keys: Record<string, () => void> = {
-          ArrowRight: () => move(1),
-          ArrowDown: () => move(1),
-          ArrowLeft: () => move(-1),
-          ArrowUp: () => move(-1),
-          Home: () => select(tabs[0].dataset.item!, { focus: true, announce: true }),
-          End: () => select(tabs[tabs.length - 1].dataset.item!, { focus: true, announce: true }),
-          Enter: () => select(tab.dataset.item!, { announce: true }),
-          " ": () => select(tab.dataset.item!, { announce: true }),
-        }
-        const action = keys[event.key]
-        if (!action) return
+    // Shows a ring at the step it was left on.
+    const openRing = (next: Ring, announce = true) => {
+      stop()
+      showRing(next)
+      select(ring.current, { announce })
+    }
+
+    for (const r of rings) {
+      for (const tab of r.tabs) {
+        tab.addEventListener("click", () => {
+          stop()
+          select(tab.dataset.item!, { focus: true, announce: true })
+        })
+        tab.addEventListener("keydown", (event) => {
+          const keys: Record<string, () => void> = {
+            ArrowRight: () => move(1),
+            ArrowDown: () => move(1),
+            ArrowLeft: () => move(-1),
+            ArrowUp: () => move(-1),
+            Home: () => select(ring.tabs[0].dataset.item!, { focus: true, announce: true }),
+            End: () => select(ring.tabs[ring.tabs.length - 1].dataset.item!, { focus: true, announce: true }),
+            Enter: () => select(tab.dataset.item!, { announce: true }),
+            " ": () => select(tab.dataset.item!, { announce: true }),
+          }
+          const action = keys[event.key]
+          if (!action) return
+          event.preventDefault()
+          stop()
+          action()
+        })
+      }
+    }
+    for (const button of all<HTMLButtonElement>("[data-phase-button]")) button.addEventListener("click", () => openRing(lastFlow.get(button.dataset.phaseButton!)!))
+    for (const button of all<HTMLButtonElement>("[data-flow-button]")) button.addEventListener("click", () => openRing(rings.find((r) => r.id === button.dataset.flowButton)!))
+    for (const door of all<SVGGElement>("[data-phase-door]")) {
+      const enter = () => {
+        openRing(lastFlow.get(door.dataset.phaseDoor!)!)
+        ring.tabs.find((t) => t.dataset.item === ring.current)!.focus({ preventScroll: true })
+      }
+      door.addEventListener("click", enter)
+      door.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return
         event.preventDefault()
-        stop()
-        action()
+        enter()
       })
     }
     root.querySelector("[data-pf-prev]")!.addEventListener("click", () => {
@@ -345,58 +537,65 @@ const first = STAGES[0]
       listButton.textContent = on ? "Show one at a time" : "Show all as a list"
       if (on) stop()
     })
-    for (const button of root.querySelectorAll<HTMLButtonElement>("[data-lens-button]")) {
+    for (const button of all<HTMLButtonElement>("[data-lens-button]")) {
       button.addEventListener("click", () => {
         root.dataset.lens = button.dataset.lensButton
-        for (const b of root.querySelectorAll("[data-lens-button]")) b.setAttribute("aria-pressed", b === button ? "true" : "false")
+        for (const b of all("[data-lens-button]")) b.setAttribute("aria-pressed", b === button ? "true" : "false")
       })
     }
 
-    // Lighting a lane: hover or focus a role in the panel, or its key in the legend, and its whole ring lights up.
-    for (const row of root.querySelectorAll<HTMLElement>("[data-lane]")) {
-      const on = () => (root.dataset.laneFocus = row.dataset.lane)
-      const off = () => delete root.dataset.laneFocus
-      row.addEventListener("pointerenter", on)
-      row.addEventListener("pointerleave", off)
+    // Lighting a lane: hover a role in the panel and its whole ring lights up.
+    for (const row of all<HTMLElement>("[data-lane]")) {
+      row.addEventListener("pointerenter", () => (root.dataset.laneFocus = row.dataset.lane))
+      row.addEventListener("pointerleave", () => delete root.dataset.laneFocus)
     }
 
-    // Links elsewhere on the page that name a stage select it here.
+    // Links elsewhere on the page that name a step select it here.
     document.addEventListener("click", (event) => {
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("[data-cycle-goto]") : null
       if (!link) return
       const id = link.dataset.cycleGoto!
-      if (indexOf(id) === -1) return
+      if (!ringFor(id)) return
       event.preventDefault()
       stop()
       root.removeAttribute("data-list")
       select(id, { announce: true })
       root.scrollIntoView({ behavior: REDUCED.matches ? "auto" : "smooth", block: "start" })
-      tabs[indexOf(id)].focus({ preventScroll: true })
+      ring.tabs.find((t) => t.dataset.item === id)!.focus({ preventScroll: true })
       history.replaceState(null, "", `#cycle-${id}`)
     })
 
-    const fromHash = location.hash.startsWith("#cycle-") ? location.hash.slice("#cycle-".length) : ""
-    if (fromHash && indexOf(fromHash) !== -1) select(fromHash)
-    window.addEventListener("hashchange", () => {
+    // #cycle-<step> or #cycle-<phase>
+    const openHash = (announce: boolean) => {
       const id = location.hash.startsWith("#cycle-") ? location.hash.slice("#cycle-".length) : ""
-      if (id && id !== current && indexOf(id) !== -1) select(id, { announce: true })
-    })
+      if (!id) return false
+      const phase = lastFlow.get(id)
+      if (phase) openRing(phase, announce)
+      else if (ringFor(id)) select(id, { announce })
+      else return false
+      return true
+    }
+
+    showRing(ring)
+    const fromHash = openHash(false)
+    window.addEventListener("hashchange", () => openHash(true))
 
     // One authored moment: the first time the ring scrolls into view, the selection travels the whole loop and lands on stage 1.
     if (!REDUCED.matches && !fromHash && "IntersectionObserver" in window) {
+      const research = rings[0]
       const observer = new IntersectionObserver(
         (entries) => {
           if (!entries.some((entry) => entry.isIntersecting)) return
           observer.disconnect()
-          if (current !== stageTabs[0].dataset.item) return
+          if (ring !== research || research.current !== research.stageTabs[0].dataset.item) return
           root.dataset.intro = ""
-          turn -= 360
-          selection.style.transition = "none"
-          selection.style.transform = `rotate(${turn}deg)`
+          research.turn -= 360
+          research.selection.style.transition = "none"
+          research.selection.style.transform = `rotate(${research.turn}deg)`
           requestAnimationFrame(() =>
             requestAnimationFrame(() => {
-              selection.style.transition = ""
-              rotateTo(turn + 360, true)
+              research.selection.style.transition = ""
+              rotateTo(research, research.turn + 360, true)
               window.setTimeout(() => delete root.dataset.intro, 1700)
             }),
           )
@@ -434,7 +633,9 @@ const first = STAGES[0]
     .pf-cycle {
       grid-template-columns: minmax(0, 1.2fr) minmax(20rem, 1fr);
     }
-    .pf-cycle__caption {
+    .pf-cycle__caption,
+    .pf-phases,
+    .pf-intro {
       grid-column: 1 / -1;
     }
     .pf-cycle__panel {
@@ -454,6 +655,118 @@ const first = STAGES[0]
     font-weight: 600;
   }
 
+  /* Phase switch: research forks into paper and poster */
+  .pf-phases {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4rem minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    row-gap: 0.75rem;
+  }
+  .pf-phases[hidden],
+  .pf-intro[hidden],
+  .pf-flows[hidden] {
+    display: none;
+  }
+  .pf-phase {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 14px;
+    background: var(--pf-surface);
+    color: var(--pf-muted);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      border-color 0.25s var(--pf-ease),
+      background-color 0.25s var(--pf-ease);
+  }
+  .pf-phase:hover {
+    border-color: var(--pf-ink);
+  }
+  .pf-phase[aria-pressed="true"] {
+    border-color: var(--pf-cli);
+    background: color-mix(in oklch, var(--pf-cli) 14%, var(--pf-surface));
+    box-shadow: inset 0 0 0 1px var(--pf-cli);
+    color: var(--sl-color-text);
+  }
+  .pf-phase--research {
+    grid-row: 1 / -1;
+  }
+  .pf-phase--paper {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .pf-phase--poster {
+    grid-column: 3;
+    grid-row: 2;
+    border-style: dashed;
+  }
+  .pf-phase__name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    color: var(--pf-ink);
+    font-size: var(--sl-text-xl);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .pf-phase__pain {
+    font-size: var(--sl-text-sm);
+    line-height: 1.4;
+  }
+  .pf-fork {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    fill: none;
+    stroke: var(--pf-faint);
+    stroke-width: 1.5;
+  }
+  .pf-fork path {
+    vector-effect: non-scaling-stroke;
+  }
+  .pf-fork__planned {
+    stroke-dasharray: 4 5;
+  }
+  .pf-planned {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    border: 1px dashed currentColor;
+    border-radius: 999px;
+    color: var(--pf-muted);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .pf-intro {
+    max-width: 46rem;
+    margin: 0;
+    color: var(--sl-color-text);
+    font-size: var(--sl-text-base);
+    line-height: 1.55;
+  }
+  .pf-intro:not([data-active]) {
+    display: none;
+  }
+  .pf-intro :global(code) {
+    font-family: var(--sl-font-mono);
+    font-size: 0.875em;
+  }
+  .pf-flows {
+    width: fit-content;
+    margin: 0 auto 0.75rem;
+  }
+  .pf-flows:not([data-active]) {
+    display: none;
+  }
+
   .pf-cycle__svg {
     display: block;
     width: 100%;
@@ -462,6 +775,29 @@ const first = STAGES[0]
     margin-inline: auto;
     overflow: visible;
     font-family: var(--sl-font);
+  }
+
+  .pf-cycle__svg:not([data-active]) {
+    display: none;
+  }
+  .pf-once {
+    fill: var(--pf-muted);
+    font-size: 14px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  /* A planned phase: its checks are drawn broken */
+  .pf-cycle__svg--planned .pf-arc--cli {
+    stroke-width: 6;
+    stroke-dasharray: 8 6;
+  }
+  .pf-cycle__svg--planned .pf-core__ring {
+    stroke: var(--pf-faint);
+  }
+  .pf-cycle__svg--planned .pf-core__pill {
+    stroke: var(--pf-faint);
+    stroke-dasharray: 5 5;
   }
 
   /* Legend */
@@ -667,6 +1003,27 @@ const first = STAGES[0]
   }
 
   /* Satellites: read the study, never write */
+  .pf-door {
+    cursor: pointer;
+    outline: none;
+  }
+  .pf-door:hover .pf-sat {
+    stroke: var(--pf-ink);
+  }
+  .pf-door:focus-visible .pf-sat {
+    stroke: var(--sl-color-text-accent);
+    stroke-width: 3;
+  }
+  .pf-door--planned .pf-sat {
+    stroke-dasharray: 5 5;
+  }
+  .pf-door__arrow {
+    fill: none;
+    stroke: var(--pf-muted);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
   .pf-tether {
     stroke: var(--pf-faint);
     stroke-width: 1.5;
@@ -695,8 +1052,36 @@ const first = STAGES[0]
   @media (max-width: 40rem) {
     .pf-label,
     .pf-legend,
-    .pf-freeze__text {
+    .pf-freeze__text,
+    .pf-once,
+    .pf-door__arrow {
       display: none;
+    }
+    .pf-phases {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      gap: 0.5rem;
+    }
+    .pf-phase--research {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+    .pf-phase--paper {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .pf-phase--poster {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .pf-fork {
+      display: none;
+    }
+    .pf-phase {
+      padding: 0.65rem 0.75rem;
+    }
+    .pf-phase__name {
+      font-size: var(--sl-text-lg);
     }
     .pf-node__num {
       font-size: 20px;
@@ -730,7 +1115,7 @@ const first = STAGES[0]
   .pf-cycle__toolbar {
     margin-bottom: 1.1rem;
   }
-  .pf-lens {
+  .pf-switch {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
@@ -739,7 +1124,7 @@ const first = STAGES[0]
     background: var(--sl-color-bg);
     border: 1px solid var(--sl-color-hairline);
   }
-  .pf-lens button {
+  .pf-switch button {
     flex: 1 1 auto;
     border: 0;
     border-radius: 999px;
@@ -753,10 +1138,10 @@ const first = STAGES[0]
       background-color 0.25s var(--pf-ease),
       color 0.25s var(--pf-ease);
   }
-  .pf-lens button:hover {
+  .pf-switch button:hover {
     color: var(--pf-ink);
   }
-  .pf-lens button[aria-pressed="true"] {
+  .pf-switch button[aria-pressed="true"] {
     background: var(--pf-ink);
     color: var(--sl-color-bg);
     font-weight: 600;
@@ -871,8 +1256,37 @@ const first = STAGES[0]
   }
 
   /* Enhanced: one item at a time, one lens at a time. Without JavaScript all of it shows as a list. */
-  .pf-cycle[data-enhanced]:not([data-list]) .pf-item:not([data-active]) {
+  .pf-cycle[data-enhanced]:not([data-list]) .pf-item:not([data-active]),
+  .pf-cycle[data-enhanced][data-list] .pf-item:not([data-in-flow]),
+  .pf-cycle[data-enhanced] .pf-group {
     display: none;
+  }
+  .pf-group {
+    margin-block: 2.25rem 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--sl-color-hairline-light);
+  }
+  .pf-group:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .pf-group__name {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.35rem;
+    color: var(--pf-ink);
+    font-size: var(--sl-text-xl);
+    font-weight: 700;
+  }
+  .pf-group__intro {
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    line-height: 1.55;
+  }
+  .pf-item__step .pf-planned {
+    margin-inline-start: 0.5rem;
   }
   .pf-cycle[data-enhanced]:not([data-list]) .pf-item + .pf-item {
     margin-top: 0;
@@ -934,7 +1348,8 @@ const first = STAGES[0]
     border-color: var(--pf-ink);
   }
   .pf-btn:focus-visible,
-  .pf-lens button:focus-visible {
+  .pf-switch button:focus-visible,
+  .pf-phase:focus-visible {
     outline: 2px solid var(--sl-color-text-accent);
     outline-offset: 2px;
   }
@@ -983,6 +1398,8 @@ const first = STAGES[0]
 
   @media (prefers-reduced-motion: reduce) {
     .pf-selection,
+    .pf-phase,
+    .pf-switch button,
     .pf-core__ring,
     .pf-arc,
     .pf-node,

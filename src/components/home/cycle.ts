@@ -1,6 +1,6 @@
-// The Paperflow cycle drawn on the home page. Every fact here comes from the product repository:
-// the stages, who decides and the next skill from `skills/paperflow/guide-study/SKILL.md`, issue codes from
-// `skills/paperflow/references/issues.md`, and commands from the CLI help.
+// The research cycle drawn on the home page, and the types that the paper and poster flows (flows.ts) share with it.
+// Every fact here comes from the product repository: the stages, who decides and the next skill from
+// `skills/paperflow/guide-study/SKILL.md`, issue codes from `skills/paperflow/references/issues.md`, and commands from the CLI help.
 // Text may hold `code` spans; the component turns them into <code> elements.
 
 export type Lane = "person" | "llm" | "cli"
@@ -14,7 +14,10 @@ export type CycleItem = {
   roles: Record<Lane, string>
   prevents: string
   commands: string[]
-  skill: string
+  // Left out for a planned step: no Skill is released for it yet.
+  skill?: string
+  // Only for `outside` items: the line under the name in the box beside the ring.
+  note?: string
 }
 
 export const LANES: { id: Lane; label: string; hint: string }[] = [
@@ -198,6 +201,7 @@ export const OUTSIDE: CycleItem[] = [
     kind: "outside",
     name: "Paperflow Viewer",
     short: "Viewer",
+    note: "reads the study, never writes",
     summary: "Shows a study as a site in the browser. It reads the records and never writes to them.",
     roles: {
       person: "Reads the study without building it: the map, the stage of each hypothesis, the rule tests and the numbers.",
@@ -208,22 +212,4 @@ export const OUTSIDE: CycleItem[] = [
     commands: ["paperflow viewer path/to/study", "paperflow viewer status"],
     skill: "read-status",
   },
-  {
-    id: "paper",
-    kind: "outside",
-    name: "Paper flow",
-    short: "Paper",
-    summary: "Turns one or more finished studies into a paper, in a folder of its own that never writes to a study.",
-    roles: {
-      person: "Chooses the main claim and the hypotheses to use, whatever their verdicts, and answers the review comments.",
-      llm: "Sorts the material, drafts sections whose numbers are cell references, and handles the review comments.",
-      cli: "Checks the references into the studies, records the hash of everything the paper uses, and writes an export index. It never typesets.",
-    },
-    prevents:
-      "A paper that drifts away from its studies. A study that changed after the snapshot shows as stale on the paper side (`W-PAPER-STALE`), and export is refused while comments are pending.",
-    commands: ["paperflow paper init --study a=../study", "paperflow paper validate", "paperflow paper snapshot"],
-    skill: "write-paper",
-  },
 ]
-
-export const ALL_ITEMS: CycleItem[] = [...STAGES, GATE, ...OUTSIDE]

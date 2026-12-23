@@ -1,6 +1,6 @@
 ---
 title: "Paperflow"
-description: "Paperflow, the research flow for a new era: a CLI, Skills and a viewer that run each study through one checkable cycle, so every number leads back to its data, rule and hypothesis."
+description: "Paperflow, the research flow for a new era: a CLI, Skills and a viewer that run each study through a checkable cycle and carry its records into the paper, so every number leads back."
 template: splash
 # The hero itself is src/components/home/HomeHero.astro (the Hero override). An empty hero turns it on and replaces the page title.
 hero: {}
@@ -11,7 +11,7 @@ import { NODE_MIN_VERSION, PACKAGE_NAME, PACKAGE_PUBLISHED, REPO_URL, DEMO_REPO_
 import PaperflowCycle from "../../components/home/PaperflowCycle.astro"
 import CycleLink from "../../components/home/CycleLink.astro"
 
-<p class="pf-lede">Paperflow runs a study as one cycle: hypothesis, sources, questions, decision rule, data, products, verdict and report. Each step stays on record and is checked before the next one starts. Every number leads back to its data, its rule and its hypothesis, so someone who did not build the study can still follow it.</p>
+<p class="pf-lede">Paperflow takes a study through its phases. Research runs as a cycle: hypothesis, sources, questions, decision rule, data, products, verdict and report. A paper is then released once and revised in rounds, and a poster phase is planned. Each step stays on record and is checked before the next one starts. Every number leads back to its data, its rule and its hypothesis, so someone who did not build the study can still follow it.</p>
 
 <dl class="pf-audience not-content">
   <div>
@@ -44,7 +44,7 @@ The LLM can write a plausible answer to each question. It cannot show that any a
 
 ## Why a loop
 
-Speed is not the problem. The missing record is. An LLM makes every step of a study faster: the data comes from code it wrote, the analysis from reading that data, and the page from assembling the result. Each of the colleague's questions belongs to one moment in the study when the answer could have been recorded. Paperflow turns those moments into the stages of one cycle:
+Speed is not the problem. The missing record is. An LLM makes every step of a study faster: the data comes from code it wrote, the analysis from reading that data, and the page from assembling the result. Each of the colleague's questions belongs to one moment in the study when the answer could have been recorded. Paperflow turns those moments into the stages of the research cycle:
 
 - **Conclusions are scattered and their origin is unclear.** At the <CycleLink to="report" /> stage, every number is written as a reference to a product cell.
 - **Presentation and computation are mixed.** <CycleLink to="products" /> hold the computation, with declared inputs and stated limits. The page only shows them.
@@ -54,11 +54,13 @@ Speed is not the problem. The missing record is. An LLM makes every step of a st
 
 Every change passes the same check, <CycleLink to="gate">paperflow validate</CycleLink>, before the next one starts. And a study does not stop at one answer. A verdict suggests the <CycleLink to="next">next loop</CycleLink>.
 
-## The Paperflow cycle
+## From study to presentation
+
+A study does not end at its report. The same material is written up as a paper and later shown on a poster, and each time numbers can be copied wrong or drift from the evidence. The paper phase reads the studies instead of copying from them, and the planned poster phase will do the same.
 
 <PaperflowCycle />
 
-The LLM does the work, you make the decisions, and Paperflow checks the record. A guide Skill, `guide-study`, reads the study at the start of every session, finds the earliest unfinished stage and says what comes next and what you have to decide.
+In every phase the LLM does the work, you make the decisions, and Paperflow checks the record. During research, a guide Skill, `guide-study`, reads the study at the start of every session, finds the earliest unfinished stage and says what comes next and what you have to decide.
 
 ## What you end up with
 
@@ -123,4 +125,4 @@ paperflow viewer my-study           # read the study in a browser
 
 ## Status
 
-The CLI, the Skills and Paperflow Viewer are implemented. Report problems in the <a href={REPO_URL}>product repository</a>. {PACKAGE_PUBLISHED ? <>The package is published as <code>{PACKAGE_NAME}</code>.</> : <>The package is not published on npm yet.</>}
+The CLI, the Skills and Paperflow Viewer are implemented for research and papers. Posters are planned and not released. Report problems in the <a href={REPO_URL}>product repository</a>. {PACKAGE_PUBLISHED ? <>The package is published as <code>{PACKAGE_NAME}</code>.</> : <>The package is not published on npm yet.</>}
