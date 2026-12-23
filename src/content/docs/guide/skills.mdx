@@ -22,16 +22,50 @@ The person who turns finished studies into a paper is the Author. <a href={USE_C
 | Step | Skill | What it covers |
 | --- | --- | --- |
 | 1 | `register-source` | Register a reference: stored copy, hashes, verbatim quotes, the `verified` record |
-| 2 | `draft-hypothesis` | Draft a hypothesis and its decision rule, link its basis and expected products, and freeze the rule before the data exists |
+| 2 | `draft-hypothesis` | Draft a hypothesis and its decision rule, link its basis and expected products, and freeze the rule before the data exists. Tests read interval bounds where the measure is uncertain, and the bundled statistical-power Skill checks first whether the planned sample can decide the rule |
 | 3 | `draft-questions` | Split a hypothesis into questions together with the person, record each question's approach and data, and plan which product answers it. The split is frozen with the rule |
 | 4 | `design-product` | Datasets and manifests, rules, product lineage, columns, limits, and the envelope after the build |
-| 4 | `analyze-data` | Choose the method, effect size and interval for each question and the chart that shows them (`charts` in the product); wraps the statistics and visualization Skills of K-Dense scientific-agent-skills |
-| 5 | `write-section` | Report text where every number is `{{cell:...}}` and every claim is `{{cite:...}}` |
-| 6 | `judge-hypothesis` | Read the frozen rule against the product values and record the verdict |
+| 4 | `analyze-data` | Choose the method, effect size and interval for each question, what is resampled, and the chart that shows them (`charts` in the product). When a rule reads the bounds, the interval settings go in a rule file the product links. Wraps the bundled statistics and visualization Skills |
+| 5 | `write-section` | Report text where every number is `{{cell:...}}` and every claim is `{{cite:...}}`. Each estimate comes with its interval, what the rule tested comes before what was observed outside it, and the section is checked with the bundled peer-review Skill and edited with humanizer before the person reads it |
+| 6 | `judge-hypothesis` | Read the frozen rule against the product values and record the verdict. An interval the rule reads that crosses its threshold makes the verdict `inconclusive` |
 | 7 | `write-paper` | After the study: build a paper from one or more studies. Scope (any verdict), materials, outline, own text and overrides, snapshot, export index |
 | 8 | `revise-paper` | Record reviewer comments as records, make the change where it belongs, and take a new snapshot |
 | Any time | `read-status` | `status`, `ls`, `get`, `refs`, `used-by`, `trace`, `impact`, `readme`, `graph`, `verify`, `viewer` |
 | Any time | `migrate` | Bring an existing project into the structure without backdating or inventing anything |
+
+## Intervals in the decision rule
+
+When a measure is uncertain (a sample of recordings, runs, seeds or participants), the product records the estimate with its interval as columns, such as `wer_rel_increase`, `wer_rel_increase_low` and `wer_rel_increase_high`, and the tests of the decision rule read the bounds rather than the estimate:
+
+```yaml
+tests:
+  - {id: T1, question: Q-001, product: P-001, where: {speed: "1.5"}, field: wer_rel_increase_high, op: "<=", value: 0.10}
+  - {id: T2, question: Q-001, product: P-001, where: {speed: "1.5"}, field: wer_rel_increase_low, op: ">", value: 0.10}
+support_if: {all: [T1]}
+refute_if: {any: [T2]}
+```
+
+The hypothesis is supported only when the whole interval is on the supporting side and refuted only when the whole interval is on the other side. An interval that crosses the threshold meets neither condition, and the person who judges records `inconclusive` instead of letting noise pick a side.
+
+- **The interval method is fixed before the data,** in a rule file (`rules/<name>.yaml`) that the product links: method, confidence level, number of resamples, seed and the unit that is resampled. The product records the rule's hash, so changing the method makes the product stale.
+- **Resample the unit that varies.** For a few long units with many parts, such as three recordings of thousands of words, the `analyze-data` Skill resamples blocks of parts within each unit and keeps conditions measured on the same parts paired. The product's `limits` then say that the interval covers variation within these units, not across units that were not sampled.
+- **A measure without replication has no interval.** One run or one timing is tested on its value, and the product says so in `limits`.
+- **A rule moved to the bounds after the data was seen** is a new rule version, reported as `W-RULE-LATE`. The verdict reasons say so and whether the earlier version gave the same verdict.
+
+The CLI does not know which columns are bounds. It compares the recorded cells with the values in the tests, as for any other field.
+
+## Bundled Skills
+
+Paperflow ships unmodified copies of public Skills in `skills/third-party/` of the product repository, with their upstream repository, commit, license and file hashes recorded in `UPSTREAM.yaml`. Most come from K-Dense scientific-agent-skills; the paper-writing Skills come from Orchestra Research AI-Research-SKILLs, and the humanizer Skill from its own repository. A Paperflow sub-Skill says when to load one, and Paperflow's rules win inside a study: numbers stay cell references and citations become registered sources.
+
+| Paperflow Skill | Bundled Skills it uses |
+| --- | --- |
+| `register-source` | citation-management, for finding and checking a citation before it is registered |
+| `draft-hypothesis` | statistical-power, before the rule is frozen |
+| `analyze-data` | exploratory-data-analysis, statistical-analysis, statistical-power, scientific-visualization, matplotlib, seaborn, academic-plotting |
+| `write-section` | scientific-writing, peer-review (a self-check of claims against evidence), humanizer, markdown-mermaid-writing |
+| `write-paper` | scientific-writing, ml-paper-writing, systems-paper-writing, venue-templates, peer-review, humanizer, matplotlib, seaborn, academic-plotting, markdown-mermaid-writing |
+| `revise-paper` | peer-review |
 
 ## Hard rules the Skills enforce
 

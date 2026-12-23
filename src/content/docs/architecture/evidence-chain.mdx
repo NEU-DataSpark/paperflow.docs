@@ -29,6 +29,7 @@ A hypothesis carries a decision rule: the list of its questions, and tests on na
 - Freezing the rule freezes the split: the list of questions is part of the hashed content, so adding, dropping or replacing a question after the freeze needs a `version` bump and a `changes` entry like any other change.
 - `paperflow freeze H-001 --by kun-yu` writes a SHA-256 of the rule content, canonicalised with RFC 8785 (JCS), excluding the hash itself and the actor.
 - The validator recomputes the hash. A difference with no `version` bump and no `changes` entry is `E-RULE-FROZEN`.
+- A test may read an interval bound instead of the estimate: `*_high` to show that a measure stays under a limit, `*_low` to show that it exceeds one. An interval that crosses the threshold then meets neither condition, and the verdict recorded is `inconclusive`. To the CLI a bound is a field like any other. See [Intervals in the decision rule](/guide/skills/#intervals-in-the-decision-rule).
 - A rule frozen after the data was collected is not an error, but it is reported as `W-RULE-LATE` and should be stated in the verdict reasons. Do not backdate `frozen_at`.
 
 ## The verdict is a record
