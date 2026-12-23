@@ -37,7 +37,7 @@ Readers work in a terminal and in a git repository per study, with an LLM doing 
 - Delivery: GitHub Actions checks, publish to a `gh-pages` branch, Cloudflare Worker (the Pinshuo chain). Domain, Worker name and account details are not provided and are undecided. The repository is `local-hub-source`: NAS Gitea is the source and `.gitea/workflows/sync-main.yml` fast-forwards `main` to GitHub.
 - Not confirmed: analytics, consent prompts, and any cross-site header or footer. The Pinshuo site inherits these from a shared plugin; do not assume Paperflow wants them.
 - Licence Apache-2.0, copyright NEU DataSpark. Project links must come from one config file, not be hard-coded in content.
-- The package `@paperflow-org/paperflow` is on npm since 2026-12-23. The first version is a prerelease (`0.2.0-dev.0`).
+- The package `@paperflow-org/paperflow` is on npm since 2026-12-23; `0.2.0` is the first stable release under this name.
 
 ## Brand Commitments
 
