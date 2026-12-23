@@ -34,6 +34,8 @@ Every member has an ID, a name and a period: `from` is the first day and `to` th
 
 Every actor in the study must be a member ID; there are no reserved actors, so `llm` is an error like any other name that is not a member. That covers the fields that already existed (`drafted_by`, `verified.by`, `decision_rule.frozen_by`, `verdict.judged_by`) and the ones added for the schedule: `collected_by` on a dataset, `built_by` in a product envelope and `written_by` with `written_at` on a report section. A name that is not in the team is an error (`E-ACTOR`); an act dated outside the member's period is a warning (`W-ACTOR-PERIOD`).
 
+A team may also declare AI reviewers under `ai_reviewers`, for the battle test of a paper. They are not members: an AI reviewer is never an actor, and its ID may not repeat a member's (`E-TEAM`). Each is a profile with an agent program, a model, a thinking effort, a persona and a brief; see [Writing a paper](/guide/writing-a-paper/#declaring-the-reviewers). `paperflow team` lists them after the members.
+
 `paperflow viewer` also mounts a shared team file read-only, so the viewer sees the same members as the CLI.
 
 ## The plan

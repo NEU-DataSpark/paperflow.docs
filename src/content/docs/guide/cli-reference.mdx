@@ -83,7 +83,11 @@ A dataset does not name the hypothesis it serves any more (`link D-001 H-001` is
 | --- | --- |
 | `paper init [paper-dir]` | Create the folder skeleton of a paper. Options: `--study alias=path` (repeat for several studies), `--claim`, `--name`, `--title`, `--language`, `--venue` |
 | `paper new section [paper-dir]` | Add a section to the outline. Options: `--title`, `--kind`, `--parent`, and at most one of `--from alias:R-1` (take a report section as it is) and `--overrides alias:R-2` (own text that replaces it; the hash of the replaced section is recorded) |
-| `paper new review [paper-dir]` | Add a review comment as a record. Options: `--on` (the snapshot the comment is about), `--label`, `--gist`, `--concern` (repeat) |
+| `paper new review [paper-dir]` | Add a review comment as a record. Options: `--on` (the snapshot the comment is about), `--label`, `--gist`, `--concern` (repeat), and `--reviewer ai` with `--agent <program>` for a comment from an AI reviewer |
+| `paper ai-review list [paper-dir]` | List the AI reviewers declared in the paper's teams (`ai_reviewers` in `TEAM.yaml`) with their agent, model, effort and role, and whether each has reviewed the latest snapshot |
+| `paper ai-review prompt [paper-dir] --reviewer <id>` | Print that AI reviewer's prompt for the latest snapshot, to run in any agent or chat (`--out <file>`). Options: `--again`. A reviewer sees only its own earlier comments and reviews a snapshot once; `--again` reviews it once more |
+| `paper ai-review run [paper-dir] --reviewer <id>` | Run each named reviewer's local agent read-only with its model and effort, one after another, and record its comments (repeat `--reviewer`). Options: `--again`, `--bin` (one reviewer only), `--timeout <minutes>`, `--dry-run`. Skips a reviewer that already reviewed the snapshot; a failed reviewer does not stop the others |
+| `paper ai-review import <answer-file> [paper-dir] --reviewer <id>` | Record the JSON answer of a prompt that was run by hand (`-` reads standard input). Options: `--agent` (the program that answered, default `manual`), `--dry-run`, `--again` |
 | `paper validate [paper-dir]` | Check the paper and every reference into its studies. Exits `1` on errors |
 | `paper status [paper-dir]` | Show the scope, how much of the inventory has a role, the outline, review comments and the latest snapshot |
 | `paper snapshot [paper-dir]` | Write the next version, `snapshots/vN.yaml`, with the hash of every study object and section text the paper uses. Refused while there are errors |

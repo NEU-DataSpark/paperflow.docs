@@ -38,7 +38,8 @@ Every study numbers its objects from `001`, so a reference into a study always c
 5. **Check.** The same rules as in a study apply to the paper's own text: a number is a `{{cell:...}}` reference and a source is a `{{cite:...}}` reference. Beyond that, Paperflow checks that every reference into a study resolves, that no product the paper shows is stale, partial or failed, that every selected result appears in a section, and that every referenced study is itself valid.
 6. **Snapshot.** `paper snapshot` writes `v1`: the hash of every study object and section text the paper used (a section with blocks is hashed with them, so adding, moving or removing a block is a change). A later change in a study makes the sections that depend on it show up as stale. A change in an object the paper does not use does not.
 7. **Export.** `paper export` writes an index of locations and hashes. The typesetting tool reads the index and the files it names.
-8. **Review and revise.** Each reviewer comment is a small record with an anonymous label, a one-line gist, links to what it concerns, a disposition and the response. Revising goes back to sorting or writing, and ends with a new snapshot, `v2`.
+8. **Battle test (optional).** Before the paper goes out, AI reviewers attack the latest snapshot with `paper ai-review` (see below). Their comments are recorded like a person's and answered the same way.
+9. **Review and revise.** Each reviewer comment is a small record with an anonymous label, a one-line gist, links to what it concerns, a disposition and the response. Revising goes back to sorting or writing, and ends with a new snapshot, `v2`.
 
 ## The export index
 
@@ -49,6 +50,80 @@ The index is a manifest of locations, not of content. It lists, in a fixed order
 ## Review comments
 
 A comment links to what it concerns, so the reason for a change and the change stay connected. Only the gist and the response are stored, never the full text of a review and never who wrote it. A comment that is no longer `pending` needs a written response, and a declined one needs its reason. The `revise-paper` Skill asks for anything added because of a comment to carry `origin: V-00N`, so a reader can see that it was done after the results and the review were known and treat it as exploratory.
+
+## AI reviewers: a battle test before the review
+
+`paper ai-review` lets AI agents play the referees before real ones do. Paperflow writes the prompt, runs the agent if asked, and records the answer. It never decides whether a comment is right: every comment starts `pending` and the Author answers it, usually with the `revise-paper` Skill. The `battle-test-paper` Skill walks through a round.
+
+### Declaring the reviewers
+
+The AI reviewers are declared in the team, under `ai_reviewers` in the `TEAM.yaml` the paper's studies use (see [Team and schedule](/guide/team-and-schedule/)). Each one is a profile: the program that plays it, the model and thinking effort to run it with, and the role it plays. One program may play several reviewers.
+
+```yaml
+ai_reviewers:
+  - {id: codex-referee, agent: codex, model: gpt-6.2-sol, effort: high, persona: referee}
+  - {id: agy-referee, agent: antigravity, model: gemini-helium-high, persona: referee}
+  - {id: claude-skeptic, agent: claude, model: opus, effort: high, persona: skeptic, max: 3}
+  - id: claude-practitioner
+    agent: claude
+    model: sonnet
+    effort: medium
+    persona: referee
+    brief: You run speech recognition for a living. Judge whether the advice would hold on your own pipeline.
+```
+
+| Field | Meaning |
+| --- | --- |
+| `id` | The reviewer's ID, also the label of its comments. It may not repeat a member's ID (`E-TEAM`) |
+| `name` | Optional, for people |
+| `agent` | `claude`, `codex`, `copilot`, `antigravity` or `grok` |
+| `model`, `effort` | Optional, passed to the program as they are (Claude Code `--model`/`--effort`, Codex `-m`/`model_reasoning_effort`, Copilot `--model`/`--reasoning-effort`, Antigravity `--model`/`--effort`, Grok Build `-m`/`--reasoning-effort`) |
+| `persona` | `referee` (the venue's referee), `skeptic` (the strongest reason the claim is wrong), `methods`, `statistics`, `evidence` (claims without a cell or a source) or `clarity` |
+| `brief` | Optional instructions of its own; a reviewer needs a persona, a brief or both |
+| `max` | The most comments it may give, 5 by default |
+
+`paper ai-review list` shows the reviewers and whether each has reviewed the latest snapshot.
+
+### Running a round
+
+A reviewer runs only when it is named with `--reviewer <id>`. There are two modes:
+
+- **Write the prompt and run it yourself.** `paper ai-review prompt --reviewer <id>` prints that reviewer's prompt, or writes it with `--out`. Run it in any agent or chat you like, then record the JSON answer with `paper ai-review import <answer-file> --reviewer <id>` (`--agent` names the program that answered, `manual` by default).
+- **Run the local agents.** `paper ai-review run --reviewer <id>` (repeat `--reviewer` for several) runs each reviewer's program with its model and effort, one after another, in its non-interactive, read-only mode, in the paper's folder. A reviewer that fails is reported and the others still run.
+
+| `agent` | Program | How it is kept read-only |
+| --- | --- | --- |
+| `claude` | Claude Code (`claude -p`) | `--permission-mode dontAsk`, only Read, Glob and Grep allowed |
+| `codex` | Codex CLI (`codex exec`) | `--sandbox read-only` |
+| `copilot` | GitHub Copilot CLI (`copilot -p`) | the write and shell tools denied |
+| `antigravity` | Antigravity CLI (`agy -p`) | plan mode |
+| `grok` | Grok Build (`grok -p`) | plan mode |
+
+`--dry-run` prints the commands without running them, `--bin` names a program that is not on `PATH` (one reviewer only), and `--timeout` stops a slow run (30 minutes by default).
+
+The prompt is the same for the same paper and reviewer. It gives the reviewer's role (its persona and brief) and the most comments it may give, the paper's sections in outline order, the records of every study object the paper uses, and **only that reviewer's own earlier comments**. A reviewer never sees another AI reviewer's comments or a person's, so the reviewers are independent and two of them raising the same point means something. The prompt asks for one JSON object:
+
+```json
+{"comments": [{"gist": "One line on what is wrong and what would fix it.", "concerns": ["PS-2", "assoc:H-001"]}]}
+```
+
+Both modes refuse when there is no snapshot, or when the paper changed since the latest one, so each comment points at the text the reviewers read. Each comment becomes `reviews/V-00N.yaml` with `label: <reviewer id>`, `reviewer: ai`, `agent`, and `model` and `effort` when the reviewer's own program answered. Concerns that name nothing in the paper or its studies are dropped, and a gist that reviewer already recorded is skipped. The prompt and the raw answer stay in `.paperflow/ai-review/`, which a paper does not commit. From then on the comment is an ordinary one: it blocks the export until it is answered, `paper status` counts AI comments separately, and the Viewer marks them on the paper's Reviews page.
+
+A round is idempotent: each reviewer reviews a snapshot once. A reviewer that already has comments on the latest snapshot is skipped and runs no agent, and `import` records nothing for it. Running or importing twice therefore changes nothing. There are two ways to review again:
+
+- **The same snapshot, once more:** pass `--again`. The prompt tells the agent it is a further pass and lists its comments already there, so it looks for what they missed.
+- **After revising:** answer the comments, take a new snapshot and run again. The prompt shows the reviewer's earlier comments with their disposition, response and changes, and asks it to check that an answered one is really fixed; if not, it writes a new comment that starts with the earlier ID (`V-003 not fixed: ...`).
+
+A reviewer that found nothing leaves no record, so it is asked again next time.
+
+```bash
+paperflow paper snapshot papers/associativity
+paperflow paper ai-review list papers/associativity
+paperflow paper ai-review run papers/associativity --reviewer codex-referee --reviewer agy-referee
+paperflow paper ai-review prompt papers/associativity --reviewer claude-skeptic --out review-prompt.md   # or run it by hand
+paperflow paper ai-review import answer.json papers/associativity --reviewer claude-skeptic
+paperflow paper ai-review run papers/associativity --reviewer codex-referee --again   # a further pass over the same snapshot
+```
 
 ## An example
 
