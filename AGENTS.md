@@ -54,7 +54,7 @@ pnpm is pinned in `package.json` (`packageManager`). `pnpm-lock.yaml` is the onl
 
 - Write only facts that the product repository supports. Planned or undecided items are written as such. Do not invent users, benchmarks, download counts or screenshots.
 - The CLI never builds products and never judges conclusions. Do not write a page that suggests it does. This boundary must stay visible.
-- Do not say the package is published until it is. `PACKAGE_PUBLISHED` in `site.config.mjs` is `false`; flip it when `@paperflow-org/paperflow` is on npm, and the install text on the home page, the getting-started page and the FAQ changes with it. The package was not on npm on 2026-12-23.
+- `@paperflow-org/paperflow` is on npm (first version 2026-12-23), so `PACKAGE_PUBLISHED` in `site.config.mjs` is `true` and the install text on the home page, the getting-started page and the FAQ uses `npx`.
 - The home page hero shows real values from the ASR demo study (`ASR_DEMO_REPO_URL`). They live in `src/components/home/hero-trace.ts`, whose header names the file each value comes from; re-check them when that study changes.
 - `src/content/docs/guide/issue-codes.mdx` mirrors `skills/paperflow/references/issues.md` in the product repository, and `guide/cli-reference.mdx` mirrors the CLI help. When a command, option or issue code changes there, change these pages in the same round.
 - Commands shown in pages must work. Run them against a scratch study before writing them down.
