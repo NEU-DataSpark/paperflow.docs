@@ -123,7 +123,7 @@ export const STAGES: CycleItem[] = [
     roles: {
       person: "Confirms the verdict, names who judged it, and decides on `mixed` or on a rule change.",
       llm: "Compares the product values with the frozen rule exactly as registered, and drafts the verdict.",
-      cli: "Checks that the verdict is complete and that the evidence it cites exists (`E-VERDICT`). It never computes or judges a verdict.",
+      cli: "Checks that the verdict is complete (`E-VERDICT`) and that the evidence it cites exists and is not retired (`E-EVIDENCE-RETIRED`). It never computes or judges a verdict.",
     },
     prevents: "A conclusion with no rule and no judge behind it. A verdict takes one of six values, such as `supported`, `refuted` or `inconclusive`, and names who wrote it.",
     commands: ["paperflow status"],

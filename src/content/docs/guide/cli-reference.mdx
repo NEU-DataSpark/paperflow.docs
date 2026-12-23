@@ -32,7 +32,7 @@ Every command supports `--json`. Output is deterministic: objects are sorted by 
 | `new <kind> [study-dir]` | Allocate an ID and write a template. `kind` is `source`, `hypothesis`, `question`, `dataset`, `rule`, `product` or `section`. Options: `--title`, `--hypothesis` (the hypothesis a question belongs to; required for a question), `--question` (the question in full, default the title), `--approach` (how a question will be studied), `--type`, `--url`, `--name`, `--kind`, `--by` (the member ID of whoever drafted it; required for a hypothesis or a question) |
 | `link <from> <to> [study-dir]` | Add a reference from the first object to the second |
 | `unlink <from> <to> [study-dir]` | Remove a reference |
-| `retire <id> [study-dir]` | Mark an object retired. Its ID is never reused. `--superseded-by` names the replacement |
+| `retire <id> [study-dir]` | Mark an object retired. Its ID is never reused. `--superseded-by` names the replacement. It lists what still uses the object and, for a product, the hypotheses whose verdicts cite it and must be judged again |
 | `freeze <id> [study-dir]` | Freeze the decision rule of a hypothesis. Requires `--by` with the member ID of whoever froze it |
 | `manifest <dataset-id> [study-dir]` | Write the manifest of a dataset: every file under `raw/` and `derived/` with its SHA-256, and `dir_sha256` |
 | `assign <hypothesis> <stage> [study-dir]` | Assign a stage (`questions`, `rule`, `data`, `products`, `verdict` or `report`) of a hypothesis to a member in `PLAN.yaml`. Options: `--to` (required for a new assignment), `--start`, `--due`, `--started`, `--note`. Run again to change only the options given |

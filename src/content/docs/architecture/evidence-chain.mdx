@@ -34,7 +34,7 @@ A hypothesis carries a decision rule: the list of its questions, and tests on na
 
 ## The verdict is a record
 
-A hypothesis verdict has one of six values: `untested`, `inconclusive`, `supported`, `refuted`, `mixed` and `not_supported`. It is a vocabulary for records, not something the CLI computes. A verdict names who judged it, when, which products it relies on and why. The CLI checks the format, that the reasons are not empty, and that the evidence exists and is a product (`E-VERDICT`). A `supported` or `refuted` verdict that cites a product which is not `ok`, or which is stale, is reported as `W-EVIDENCE-PARTIAL`.
+A hypothesis verdict has one of six values: `untested`, `inconclusive`, `supported`, `refuted`, `mixed` and `not_supported`. It is a vocabulary for records, not something the CLI computes. A verdict names who judged it, when, which products it relies on and why. The CLI checks the format and that the reasons are not empty (`E-VERDICT`). The evidence is a reference like any other: an ID that does not exist is `E-REF`, one that is not a product is `E-REF-KIND`, and `refs`, `used-by` and `impact` follow it. A `supported` or `refuted` verdict that cites a product which is not `ok`, or which is stale, is reported as `W-EVIDENCE-PARTIAL`. A verdict that cites a retired product no longer stands: it is `E-EVIDENCE-RETIRED`, and the hypothesis goes back to the verdict stage to be judged again.
 
 Every step is recorded under a member of the study's team, also when an LLM or an agent did the work for that member. One member may verify a source, freeze the rule and judge the verdict; the tool does not ask for a second person.
 

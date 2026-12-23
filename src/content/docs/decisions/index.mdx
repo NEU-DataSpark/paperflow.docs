@@ -21,7 +21,7 @@ This page lists the decisions that hold today, each one checkable in the current
 - **Cell references use `@` between the key and the column:** `{{cell:P-003#key@column}}`.
 - **A hypothesis is split into questions, and the split is a decision for the people involved.** A question is its own object between the hypothesis and the data, with its own approach and data. The decision rule lists the questions and every test belongs to one, so freezing the rule freezes the split. A product may answer several questions; datasets may be derived from the same raw dataset.
 - **The decision rule is frozen before the data exists,** and a freeze writes a hash of the rule content. Changing a frozen rule needs a version bump and a `changes` entry.
-- **A verdict is a record with six values:** `untested`, `inconclusive`, `supported`, `refuted`, `mixed` and `not_supported`. The CLI checks that the record is complete and that its evidence exists.
+- **A verdict is a record with six values:** `untested`, `inconclusive`, `supported`, `refuted`, `mixed` and `not_supported`. The CLI checks that the record is complete and that its evidence exists and is not retired.
 - **Every actor is a team member.** Every study has a team, and every step is recorded under the member ID of whoever did it, also when an LLM or an agent did the work; there are no reserved actors such as `llm`. One member may verify a source, freeze the rule and judge the verdict.
 - **A web source may be link-only.** It needs a URL and an access date, reports a warning and cannot be marked verified.
 - **The overview diagram is a product of the study,** so it has an envelope, limits and hashes like any other product.
