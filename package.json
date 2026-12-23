@@ -1,5 +1,5 @@
 {
-  "name": "@neu-dataspark/paperflow-docs",
+  "name": "@paperflow-org/paperflow-docs",
   "version": "0.0.1",
   "private": true,
   "description": "Documentation site for Paperflow, built with Astro and Starlight",

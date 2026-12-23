@@ -31,9 +31,9 @@ export const ASR_DEMO_REPO_URL = "https://github.com/paperflow-org/paperflow-dem
 export const VIEWER_REPO_URL = "https://github.com/paperflow-org/paperflow-viewer"
 export const DOCS_REPO_URL = "https://github.com/paperflow-org/paperflow.docs"
 
-// The npm package name decided in D20. The `@neu-dataspark` scope was not registered when the decision was logged (2026-12-20),
-// so no page may say the package is published until PACKAGE_PUBLISHED is true. Flip it when the first release is on npm.
-export const PACKAGE_NAME = "@neu-dataspark/paperflow"
+// The npm package name. D20 chose the `@neu-dataspark` scope; it changed to `@paperflow-org` on 2026-12-23 with the move to the
+// paperflow-org organisation. No page may say the package is published until PACKAGE_PUBLISHED is true.
+export const PACKAGE_NAME = "@paperflow-org/paperflow"
 export const PACKAGE_PUBLISHED = false
 // Minimum Node version (`engines.node` in the product repository, decision D22).
 export const NODE_MIN_VERSION = "22"

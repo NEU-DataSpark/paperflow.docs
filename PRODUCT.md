@@ -18,7 +18,7 @@ Job to be done: understand what Paperflow does and does not do, get a study runn
 
 ## Product Purpose
 
-The docs site is the usage and reference documentation for Paperflow (`paperflow-org/paperflow`): a TypeScript CLI (`@neu-dataspark/paperflow`, command `paperflow`) plus a matching set of Skills that support the construction process of basic research. The CLI manages folder structure, common definitions, queries and links between research objects, and validates that a study follows the agreed structure and is complete. The Skills guide an LLM through the research chain with the CLI. Success: a researcher can go from install to a valid study by reading the site, and a reviewer can read how a study is structured and how its evidence is checked.
+The docs site is the usage and reference documentation for Paperflow (`paperflow-org/paperflow`): a TypeScript CLI (`@paperflow-org/paperflow`, command `paperflow`) plus a matching set of Skills that support the construction process of basic research. The CLI manages folder structure, common definitions, queries and links between research objects, and validates that a study follows the agreed structure and is complete. The Skills guide an LLM through the research chain with the CLI. Success: a researcher can go from install to a valid study by reading the site, and a reviewer can read how a study is structured and how its evidence is checked.
 
 ## Positioning
 
@@ -37,7 +37,7 @@ Readers work in a terminal and in a git repository per study, with an LLM doing 
 - Delivery: GitHub Actions checks, publish to a `gh-pages` branch, Cloudflare Worker (the Pinshuo chain). Domain, Worker name and account details are not provided and are undecided. The repository is `local-hub-source`: NAS Gitea is the source and `.gitea/workflows/sync-main.yml` fast-forwards `main` to GitHub.
 - Not confirmed: analytics, consent prompts, and any cross-site header or footer. The Pinshuo site inherits these from a shared plugin; do not assume Paperflow wants them.
 - Licence Apache-2.0, copyright NEU DataSpark. Project links must come from one config file, not be hard-coded in content.
-- Facts still unsettled in the product: the package `@neu-dataspark/paperflow` was not on the public npm registry on 2026-12-21 (a lookup returned 404), so install instructions must not claim it is published until it is.
+- Facts still unsettled in the product: the package `@paperflow-org/paperflow` was not on the public npm registry on 2026-12-23 (a lookup returned 404), so install instructions must not claim it is published until it is.
 
 ## Brand Commitments
 
