@@ -1,13 +1,50 @@
-/* Paperflow docs: neutral palette placeholder. No brand colours have been decided yet; replace these values when they are. */
+/* Paperflow brand colours (decided 2026-12-22, option C): night indigo and signal cyan, the colours of the repository icon.
+   Night indigo (hue 280) is the ground of the brand: the icon, and a faint tint in Starlight's grays so the dark theme reads as indigo, not gray.
+   Signal cyan (hue 210 to 228) is Paperflow itself, the record and the checks: Starlight's accent (links, buttons, current page) and the trace in the hero.
+   Amber is not a brand colour. It stays the colour of the person (the decision and the verdict a team member makes) in the hero and the cycle.
+   Components read --pf-cyan, --pf-indigo and --pf-amber, never their own copy. Contrast on the page ground: text 10.8:1 dark and 12:1 light,
+   links 12.7:1 dark and 6.3:1 light, the cyan trace 12:1 dark and 5:1 light. */
 :root {
-  --sl-color-accent-low: #374151;
-  --sl-color-accent: #4b5563;
-  --sl-color-accent-high: #e5e7eb;
+  --pf-indigo: oklch(0.24 0.08 282);
+  --pf-cyan: oklch(0.84 0.12 210);
+  --pf-amber: oklch(0.8 0.13 70);
+
+  --sl-color-white: oklch(0.985 0.005 280);
+  --sl-color-gray-1: oklch(0.94 0.012 280);
+  --sl-color-gray-2: oklch(0.82 0.02 280);
+  --sl-color-gray-3: oklch(0.68 0.03 280);
+  --sl-color-gray-4: oklch(0.47 0.035 280);
+  --sl-color-gray-5: oklch(0.33 0.045 280);
+  --sl-color-gray-6: oklch(0.235 0.05 280);
+  --sl-color-black: oklch(0.18 0.04 280);
+  --sl-color-backdrop-overlay: oklch(0.18 0.04 280 / 0.66);
+
+  --sl-color-accent-low: oklch(0.3 0.06 222);
+  --sl-color-accent: oklch(0.74 0.12 212);
+  --sl-color-accent-high: oklch(0.86 0.1 210);
 }
 :root[data-theme="light"] {
-  --sl-color-accent-low: #e5e7eb;
-  --sl-color-accent: #4b5563;
-  --sl-color-accent-high: #1f2937;
+  --pf-indigo: oklch(0.3 0.09 280);
+  --pf-cyan: oklch(0.52 0.11 220);
+  --pf-amber: oklch(0.5 0.14 50);
+
+  --sl-color-white: oklch(0.22 0.05 280);
+  --sl-color-gray-1: oklch(0.27 0.05 280);
+  --sl-color-gray-2: oklch(0.33 0.04 280);
+  --sl-color-gray-3: oklch(0.45 0.035 280);
+  --sl-color-gray-4: oklch(0.62 0.025 280);
+  --sl-color-gray-5: oklch(0.82 0.015 280);
+  --sl-color-gray-6: oklch(0.94 0.01 280);
+  --sl-color-gray-7: oklch(0.97 0.008 280);
+  --sl-color-black: oklch(0.99 0.004 280);
+  --sl-color-backdrop-overlay: oklch(0.3 0.05 280 / 0.33);
+
+  --sl-color-accent-low: oklch(0.94 0.04 210);
+  --sl-color-accent: oklch(0.47 0.1 222);
+  --sl-color-accent-high: oklch(0.35 0.08 228);
+}
+::selection {
+  background: color-mix(in oklch, var(--sl-color-accent) 38%, transparent);
 }
 
 /* Home page (splash template, no sidebar). Prose keeps a reading measure; the cycle and the tables use the full width. */

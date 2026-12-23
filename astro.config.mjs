@@ -22,6 +22,8 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Paperflow",
+      // The mark next to the title: three stacked sheets fading from signal cyan to paper. The light file is for the light theme.
+      logo: { dark: "./src/assets/logo-dark.svg", light: "./src/assets/logo-light.svg" },
       description: "Documentation for Paperflow: a command-line tool and a set of Skills that keep a research study structured, referenced and checkable.",
       social: [{ icon: "github", label: "GitHub", href: REPO_URL }],
       editLink: { baseUrl: `${DOCS_REPO_URL}/edit/main/` },

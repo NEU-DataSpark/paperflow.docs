@@ -410,9 +410,11 @@ const first = STAGES[0]
 
 <style>
   .pf-cycle {
-    --pf-person: oklch(0.8 0.13 70);
-    --pf-llm: oklch(0.76 0.12 250);
-    --pf-cli: oklch(0.78 0.11 170);
+    /* Person and Paperflow use the colours of src/styles/starlight-override.css (amber, signal cyan). The LLM lane has its own violet,
+       far enough from the cyan (hue 300 against 210) that the three roles stay apart. */
+    --pf-person: var(--pf-amber);
+    --pf-llm: oklch(0.76 0.12 300);
+    --pf-cli: var(--pf-cyan);
     --pf-ink: var(--sl-color-white);
     --pf-muted: var(--sl-color-gray-2);
     --pf-faint: var(--sl-color-gray-4);
@@ -426,9 +428,7 @@ const first = STAGES[0]
     align-items: start;
   }
   :global(:root[data-theme="light"]) .pf-cycle {
-    --pf-person: oklch(0.6 0.15 55);
-    --pf-llm: oklch(0.52 0.17 258);
-    --pf-cli: oklch(0.52 0.1 175);
+    --pf-llm: oklch(0.5 0.17 300);
   }
   @media (min-width: 64rem) {
     .pf-cycle {

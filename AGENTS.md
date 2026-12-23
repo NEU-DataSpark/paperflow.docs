@@ -20,8 +20,9 @@ The site skeleton (architecture) is taken from the Pinshuo docs site (`pinshuo-m
 | `src/config/sidebar.ts` | Sidebar builder. The order of groups is `DOCS_SECTIONS`. A group with no page is not shown |
 | `site.config.mjs` | The only file that may name a host or a project link. Also holds `PACKAGE_NAME`, `PACKAGE_PUBLISHED` and `NODE_MIN_VERSION`. Pages import from it |
 | `astro.config.mjs` | Astro and Starlight configuration |
-| `src/styles/starlight-override.css` | Site CSS. The colours are a neutral placeholder, because no brand palette has been decided |
-| `public/favicon.svg` | A placeholder letter mark. Replace it when a logo is decided |
+| `src/styles/starlight-override.css` | Site CSS. Defines the brand colours `--pf-indigo` (night indigo: the icon and the tint of Starlight's grays) and `--pf-cyan` (signal cyan: Paperflow, the record and its checks; also the Starlight accent), and the role colour `--pf-amber` (the person and the verdict), for both themes. Components use these tokens and do not define their own copies |
+| `src/assets/logo-dark.svg`, `src/assets/logo-light.svg` | The logo next to the site title (Starlight `logo` in `astro.config.mjs`): three stacked sheets fading from signal cyan at the back to paper at the front, with a cyan fold. The gaps between the sheets are cut out with masks, so the mark sits on any ground. The dark file is paper and bright cyan; the light file is night indigo and deep cyan |
+| `public/favicon.svg` | The icon: the same three sheets on a night indigo tile. Paperflow Viewer uses the same file, and the monorepo repository icon (`.hagicode/icons/paperflow.svg`, `.avif`) is the same drawing on a full-bleed square |
 | `scripts/` | `verify-residue`, `verify-content` (rules in `content-rules.mjs`), `verify-built-residue`, `check-registry-neutrality`, `warm-deployment-domains` |
 | `tests/` | Node tests for the scripts and the sidebar |
 | `.github/workflows/` | `docs-ci.yml` (pull requests and `main`) and `docs-deploy-gh-pages.yml` (publish) |

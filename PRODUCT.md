@@ -41,7 +41,7 @@ Readers work in a terminal and in a git repository per study, with an LLM doing 
 
 ## Brand Commitments
 
-Name: Paperflow (docs repository: `Paperflow.Docs`, registered as "Paperflow Docs"). Owner: NEU DataSpark. A repository icon exists at `.hagicode/icons/paperflow.avif` in the monorepo root; no logo or brand palette has been confirmed for the site. The brief asks to take over the Pinshuo site's design philosophy, which is recorded here as principles only; visual decisions belong to later design work.
+Name: Paperflow (docs repository: `Paperflow.Docs`, registered as "Paperflow Docs"). Owner: NEU DataSpark. A repository icon exists at `.hagicode/icons/paperflow.avif` in the monorepo root; the site logo, chosen by the owner on 2026-12-22, is three stacked sheets fading from signal cyan to paper (`src/assets/logo-*.svg`, also the favicon). Brand colours, decided by the owner on 2026-12-22 after comparing five directions (option C): night indigo (hue 280, the ground: the icon and a faint tint in the grays) and signal cyan (hue 210 to 228, Paperflow itself: the record and its checks, links, buttons and the Starlight accent). They are the colours of the repository icon, and the same pair is used by Paperflow Viewer, where the cyan stays at least 60 degrees of hue away from every verdict colour. Amber is kept as the colour of the person (decisions and verdicts) in the hero and the cycle, and the LLM lane of the cycle is violet so that the three roles remain distinct. The tokens are `--pf-indigo`, `--pf-cyan` and `--pf-amber` in `src/styles/starlight-override.css`. The brief asks to take over the Pinshuo site's design philosophy, which is recorded here as principles only; visual decisions belong to later design work.
 
 ## Evidence on Hand
 
