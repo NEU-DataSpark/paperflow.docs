@@ -14,22 +14,22 @@ export const SITE_SLOGAN_FEATURES = ["Every number traced", "Every rule frozen f
 export const WORKERS_DEV_HOST = ""
 
 // The product repository (CLI and Skills): source and issues. Pages import these instead of writing the address.
-export const REPO_URL = "https://github.com/NEU-DataSpark/paperflow"
-export const ISSUES_URL = "https://github.com/NEU-DataSpark/paperflow/issues"
+export const REPO_URL = "https://github.com/paperflow-org/paperflow"
+export const ISSUES_URL = "https://github.com/paperflow-org/paperflow/issues"
 // Product design documents: the folder README and the use cases (UC-1 Reader, UC-2 Driver, UC-3 Author, UC-4 Coordinator).
-export const DESIGN_DOCS_URL = "https://github.com/NEU-DataSpark/paperflow/tree/main/docs"
-export const USE_CASE_READER_URL = "https://github.com/NEU-DataSpark/paperflow/blob/main/docs/use-cases/uc-1-reader.md"
-export const USE_CASE_DRIVER_URL = "https://github.com/NEU-DataSpark/paperflow/blob/main/docs/use-cases/uc-2-driver.md"
-export const USE_CASE_AUTHOR_URL = "https://github.com/NEU-DataSpark/paperflow/blob/main/docs/use-cases/uc-3-author.md"
-export const USE_CASE_TEAM_URL = "https://github.com/NEU-DataSpark/paperflow/blob/main/docs/use-cases/uc-4-team.md"
-export const SKILLS_URL = "https://github.com/NEU-DataSpark/paperflow/tree/main/skills/paperflow"
+export const DESIGN_DOCS_URL = "https://github.com/paperflow-org/paperflow/tree/main/docs"
+export const USE_CASE_READER_URL = "https://github.com/paperflow-org/paperflow/blob/main/docs/use-cases/uc-1-reader.md"
+export const USE_CASE_DRIVER_URL = "https://github.com/paperflow-org/paperflow/blob/main/docs/use-cases/uc-2-driver.md"
+export const USE_CASE_AUTHOR_URL = "https://github.com/paperflow-org/paperflow/blob/main/docs/use-cases/uc-3-author.md"
+export const USE_CASE_TEAM_URL = "https://github.com/paperflow-org/paperflow/blob/main/docs/use-cases/uc-4-team.md"
+export const SKILLS_URL = "https://github.com/paperflow-org/paperflow/tree/main/skills/paperflow"
 // The example study (and the example paper under papers/) that Paperflow validates in its tests.
-export const DEMO_REPO_URL = "https://github.com/NEU-DataSpark/paperflow-demo"
+export const DEMO_REPO_URL = "https://github.com/paperflow-org/paperflow-demo"
 // The ASR demo study (does time-compressing audio speed up speech recognition?). The home page hero traces one of its numbers.
-export const ASR_DEMO_REPO_URL = "https://github.com/NEU-DataSpark/paperflow-demo-asr-compressed-audio"
+export const ASR_DEMO_REPO_URL = "https://github.com/paperflow-org/paperflow-demo-asr-compressed-audio"
 // Paperflow Viewer: the image that `paperflow viewer` runs, and its source.
-export const VIEWER_REPO_URL = "https://github.com/NEU-DataSpark/paperflow-viewer"
-export const DOCS_REPO_URL = "https://github.com/NEU-DataSpark/paperflow.docs"
+export const VIEWER_REPO_URL = "https://github.com/paperflow-org/paperflow-viewer"
+export const DOCS_REPO_URL = "https://github.com/paperflow-org/paperflow.docs"
 
 // The npm package name decided in D20. The `@neu-dataspark` scope was not registered when the decision was logged (2026-12-20),
 // so no page may say the package is published until PACKAGE_PUBLISHED is true. Flip it when the first release is on npm.

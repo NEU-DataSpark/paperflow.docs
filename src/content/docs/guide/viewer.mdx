@@ -20,7 +20,7 @@ paperflow viewer path/to/study
 The command prints the address and stays in the foreground:
 
 ```text
-Paperflow Viewer on http://localhost:8080 (docker, ghcr.io/neu-dataspark/paperflow-viewer:edge). Press Ctrl+C to stop ...
+Paperflow Viewer on http://localhost:8080 (docker, ghcr.io/paperflow-org/paperflow-viewer:edge). Press Ctrl+C to stop ...
 ```
 
 Open the address. While the command runs the site follows the study: a hypothesis, dataset or product that is added, edited or removed shows up in the menu and on its page without a restart. Press `Ctrl+C` to stop. The container is deleted and the image is kept, so the next start does not download it again.
@@ -49,7 +49,7 @@ The two programs keep separate image stores. A pull with Docker does not make th
 
 `--no-update` skips the refresh of an image that is already there. The time of the last pull is kept in `$XDG_STATE_HOME/paperflow/viewer.json` (by default `~/.local/state/paperflow/viewer.json`), outside the study, per container program and image.
 
-The default image is `ghcr.io/neu-dataspark/paperflow-viewer:edge`, which follows the `main` branch of the viewer repository. Use `--image <ref>` or `PAPERFLOW_VIEWER_IMAGE` to run another tag or an image you built yourself.
+The default image is `ghcr.io/paperflow-org/paperflow-viewer:edge`, which follows the `main` branch of the viewer repository. Use `--image <ref>` or `PAPERFLOW_VIEWER_IMAGE` to run another tag or an image you built yourself.
 
 :::note
 If a pull is refused as unauthorized, the image is not available to your account yet. Build it from the viewer repository, as its README describes, and start the viewer with `--image <name-you-built>`.

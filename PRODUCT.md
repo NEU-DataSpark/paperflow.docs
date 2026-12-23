@@ -18,7 +18,7 @@ Job to be done: understand what Paperflow does and does not do, get a study runn
 
 ## Product Purpose
 
-The docs site is the usage and reference documentation for Paperflow (`NEU-DataSpark/paperflow`): a TypeScript CLI (`@neu-dataspark/paperflow`, command `paperflow`) plus a matching set of Skills that support the construction process of basic research. The CLI manages folder structure, common definitions, queries and links between research objects, and validates that a study follows the agreed structure and is complete. The Skills guide an LLM through the research chain with the CLI. Success: a researcher can go from install to a valid study by reading the site, and a reviewer can read how a study is structured and how its evidence is checked.
+The docs site is the usage and reference documentation for Paperflow (`paperflow-org/paperflow`): a TypeScript CLI (`@neu-dataspark/paperflow`, command `paperflow`) plus a matching set of Skills that support the construction process of basic research. The CLI manages folder structure, common definitions, queries and links between research objects, and validates that a study follows the agreed structure and is complete. The Skills guide an LLM through the research chain with the CLI. Success: a researcher can go from install to a valid study by reading the site, and a reviewer can read how a study is structured and how its evidence is checked.
 
 ## Positioning
 

@@ -4,7 +4,7 @@
 
 The documentation site of Paperflow. It holds the usage guide, the architecture notes, the decision records and the FAQ.
 
-The product itself is at [NEU-DataSpark/paperflow](https://github.com/NEU-DataSpark/paperflow).
+The product itself is at [paperflow-org/paperflow](https://github.com/paperflow-org/paperflow).
 
 ## Develop
 
