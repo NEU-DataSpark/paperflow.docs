@@ -30,6 +30,13 @@ export default defineConfig({
       lastUpdated: true,
       sidebar: DOCS_SIDEBAR,
       customCss: ["./src/styles/starlight-override.css"],
+      // The slogan from site.config.mjs: next to the site title, under every page, in the home page <title>, and in the home page hero.
+      components: {
+        SiteTitle: "./src/components/site/SiteTitle.astro",
+        Footer: "./src/components/site/Footer.astro",
+        Hero: "./src/components/site/Hero.astro",
+      },
+      routeMiddleware: "./src/routeData.ts",
     }),
     mdx(),
     sitemap(),

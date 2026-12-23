@@ -3,6 +3,12 @@
 export const SITE_URL = "https://paperflow.hagicode.com"
 export const SITE_BASE = "/"
 
+// The site slogan. The header, the home page (its heading and <title>) and the footer of every page read it from here.
+export const SITE_SLOGAN = "The research flow for a new era"
+// The features shown under the slogan on the home page. Each one must stay true of the product:
+// `paperflow trace` walks a number to its data, a rule is frozen before the data (`W-RULE-LATE` otherwise), and `paperflow validate` runs after every change.
+export const SITE_SLOGAN_FEATURES = ["Every number traced", "Every rule frozen first", "Every change checked"]
+
 // The Worker's workers.dev address, used only to warm the deployment. Empty until the Worker exists (see AGENTS.md);
 // when set, give the bare host such as "paperflow-docs.<account>.workers.dev".
 export const WORKERS_DEV_HOST = ""
@@ -19,6 +25,8 @@ export const USE_CASE_TEAM_URL = "https://github.com/NEU-DataSpark/paperflow/blo
 export const SKILLS_URL = "https://github.com/NEU-DataSpark/paperflow/tree/main/skills/paperflow"
 // The example study (and the example paper under papers/) that Paperflow validates in its tests.
 export const DEMO_REPO_URL = "https://github.com/NEU-DataSpark/paperflow-demo"
+// The ASR demo study (does time-compressing audio speed up speech recognition?). The home page hero traces one of its numbers.
+export const ASR_DEMO_REPO_URL = "https://github.com/NEU-DataSpark/paperflow-demo-asr-compressed-audio"
 // Paperflow Viewer: the image that `paperflow viewer` runs, and its source.
 export const VIEWER_REPO_URL = "https://github.com/NEU-DataSpark/paperflow-viewer"
 export const DOCS_REPO_URL = "https://github.com/NEU-DataSpark/paperflow.docs"
