@@ -25,8 +25,8 @@ export const USE_CASE_TEAM_URL = "https://github.com/paperflow-org/paperflow/blo
 export const SKILLS_URL = "https://github.com/paperflow-org/paperflow/tree/main/skills/paperflow"
 // The example study (and the example paper under papers/) that Paperflow validates in its tests.
 export const DEMO_REPO_URL = "https://github.com/paperflow-org/paperflow-demo"
-// The ASR demo study (does time-compressing audio speed up speech recognition?). The home page hero traces one of its numbers.
-export const ASR_DEMO_REPO_URL = "https://github.com/paperflow-org/paperflow-demo-asr-compressed-audio"
+// The ASR study (does time-compressing audio speed up speech recognition?). The home page hero traces one of its numbers.
+export const ASR_DEMO_REPO_URL = "https://github.com/paperflow-org/research-asr-compressed-audio"
 // Paperflow Viewer: the image that `paperflow viewer` runs, and its source.
 export const VIEWER_REPO_URL = "https://github.com/paperflow-org/paperflow-viewer"
 export const DOCS_REPO_URL = "https://github.com/paperflow-org/paperflow.docs"
