@@ -1,7 +1,7 @@
 // The home page story and its pictures. One entry per step, in order; StoryScroll.astro lays them out.
 // Two kinds of picture, and the page labels which is which:
 //   illustration  a generated drawing of the situation (prompts in src/assets/home/README.md). It never shows the product.
-//   screenshot    Paperflow Viewer on the ASR demo study. Never draw or generate one.
+//   screenshot    Paperflow Viewer on the ASR study. Never draw or generate one.
 // The people are made up. The question and the 19.4% are real: see trace.ts.
 
 import type { ImageMetadata } from "astro"

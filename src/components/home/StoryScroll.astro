@@ -9,7 +9,7 @@ import { STORY } from "./story.ts"
 
 <section class="pf-story not-content" id="story" aria-labelledby="pf-story-title" data-pf-story>
   <h2 id="pf-story-title" class="pf-story__title">What happens two weeks later?</h2>
-  <p class="pf-story__intro">A short story about one question. The people are made up; the question and the number come from a real demo study.</p>
+  <p class="pf-story__intro">A short story about one question. The people are made up; the question and the number come from a real study.</p>
 
   <ol class="pf-story__list" role="list">
     {
@@ -23,7 +23,7 @@ import { STORY } from "./story.ts"
                 <Image src={step.image} alt={step.alt} widths={[480, 800, 1200, 1536]} sizes="(min-width: 62rem) 40rem, 100vw" format="avif" quality={70} />
               )}
             </div>
-            <figcaption class="pf-sheet__label">{step.kind === "screenshot" ? "Real screenshot · Paperflow Viewer, demo study" : "Illustration"}</figcaption>
+            <figcaption class="pf-sheet__label">{step.kind === "screenshot" ? "Real screenshot · Paperflow Viewer, ASR study" : "Illustration"}</figcaption>
           </figure>
           <div class="pf-story__words" data-words>
             <h3 class="pf-story__step-title">{step.title}</h3>

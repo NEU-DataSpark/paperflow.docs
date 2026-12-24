@@ -1,4 +1,4 @@
-// The one number the home page follows, copied from the ASR demo study (ASR_DEMO_REPO_URL in site.config.mjs) on 2026-12-23.
+// The one number the home page follows, copied from the ASR study (ASR_STUDY_REPO_URL in site.config.mjs) on 2026-12-23.
 // Every value comes from a file in that repository; re-check them there when the study changes:
 //   products/P-001/data.csv      speed 1.5: wer_rel_increase 0.194462 (CI 0.156407 to 0.235593)
 //   products/P-001/product.json  inputs D-002 sha256 9f2f14d1...

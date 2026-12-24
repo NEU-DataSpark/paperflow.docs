@@ -2,7 +2,7 @@
 // The real thing: the chain behind the story's number, then two more Paperflow Viewer screenshots of the same study, then the
 // same number in the paper (a drawing of the step, and a real page of the demo paper).
 import { Image } from "astro:assets"
-import { ASR_DEMO_REPO_URL } from "../../../site.config.mjs"
+import { ASR_STUDY_REPO_URL } from "../../../site.config.mjs"
 import Shot from "./Shot.astro"
 import { TRACE, TRACE_COMMAND, TRACE_SNAPSHOT_DATE } from "./trace.ts"
 import type { ShotImage } from "./story.ts"
@@ -55,7 +55,7 @@ const page: ShotImage = { dark: paperPage, light: paperPage, detailDark: paperPa
   </ol>
   <p class="pf-proof__note">
     <code>{TRACE_COMMAND}</code>
-    <span>Values as of {TRACE_SNAPSHOT_DATE}, from the <a href={ASR_DEMO_REPO_URL}>ASR demo study</a>.</span>
+    <span>Values as of {TRACE_SNAPSHOT_DATE}, from the <a href={ASR_STUDY_REPO_URL}>ASR study</a>.</span>
   </p>
 
   {
@@ -67,7 +67,7 @@ const page: ShotImage = { dark: paperPage, light: paperPage, detailDark: paperPa
         </div>
         <figure class="pf-view__frame">
           <Shot shot={view.shot} alt={view.alt} />
-          <figcaption>Real screenshot · Paperflow Viewer, demo study</figcaption>
+          <figcaption>Real screenshot · Paperflow Viewer, ASR study</figcaption>
         </figure>
       </div>
     ))

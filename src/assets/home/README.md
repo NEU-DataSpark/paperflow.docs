@@ -41,7 +41,7 @@ Scenes:
 
 ## Screenshots
 
-Taken on 2026-12-23 from Paperflow Viewer on the ASR demo study, once per theme, at device scale 2, then cropped to the content.
+Taken on 2026-12-23 from Paperflow Viewer on the ASR study, once per theme, at device scale 2, then cropped to the content.
 
 | Files | Page | What to do |
 | --- | --- | --- |

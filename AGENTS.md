@@ -57,7 +57,7 @@ pnpm is pinned in `package.json` (`packageManager`). `pnpm-lock.yaml` is the onl
 - The CLI never builds products and never judges conclusions. Do not write a page that suggests it does. This boundary must stay visible.
 - `@paperflow-org/paperflow` is on npm (first version 2026-12-23), so `PACKAGE_PUBLISHED` in `site.config.mjs` is `true` and the install text on the home page, the getting-started page and the FAQ uses `npx`.
 - The poster flow in `flows.ts` follows `docs/design/posters.md` and the Skill `write-poster` of the product repository. It is marked as planned and names no command, Skill or issue code, because posters are not released. When they are, check the steps against the product, add the commands and remove the planned marks.
-- The home page follows one real value from the ASR demo study (`ASR_DEMO_REPO_URL`). It lives in `src/components/home/trace.ts`, whose header names the file each value comes from; re-check it, and retake the screenshots, when that study changes.
+- The home page follows one real value from the ASR study (`ASR_STUDY_REPO_URL`). It lives in `src/components/home/trace.ts`, whose header names the file each value comes from; re-check it, and retake the screenshots, when that study changes.
 - A generated illustration is labelled "Illustration" and never shows the product. A picture of the product is a real screenshot.
 - `src/content/docs/guide/issue-codes.mdx` mirrors `skills/paperflow/references/issues.md` in the product repository, and `guide/cli-reference.mdx` mirrors the CLI help. When a command, option or issue code changes there, change these pages in the same round.
 - Commands shown in pages must work. Run them against a scratch study before writing them down.
