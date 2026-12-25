@@ -38,7 +38,7 @@ Every step of the research chain is iterated by an LLM, so the Skills are the ma
 
 ## Properties of the tool
 
-- **Deterministic output.** Objects are sorted by ID, there are no timestamps, and the same input gives byte-identical output.
+- **Deterministic output.** Objects are sorted by ID (the sections of a paper follow its outline instead), there are no timestamps, and the same input gives byte-identical output.
 - **Machine-readable.** Every command supports `--json`. Every issue has a stable code, an object ID and a file location.
 - **Cache outside git.** `validate` writes `.paperflow/registry.json`, written atomically and ignored by git.
 - **Node only.** The runtime is Node 22 or later. It is a Node command-line tool, distributed through npm and `npx`.

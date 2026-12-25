@@ -29,7 +29,7 @@ This page lists the decisions that hold today, each one checkable in the current
 
 ## Tooling and repositories
 
-- **Output is deterministic and machine-readable.** Objects are sorted by ID, there are no timestamps, every command supports `--json`, and every issue has a stable code.
+- **Output is deterministic and machine-readable.** Objects are sorted by ID (the sections of a paper follow its outline instead), there are no timestamps, every command supports `--json`, and every issue has a stable code.
 - **Exit codes are a contract:** `0`, `1` for validation errors, `2` for usage errors and `3` for internal errors.
 - **Node {NODE_MIN_VERSION} or later.** The package name is <code>{PACKAGE_NAME}</code> and the command is `paperflow`. {PACKAGE_PUBLISHED ? "It is published on npm." : "It is not published on npm yet."}
 - **pnpm and Vite Plus,** with no semicolons and a print width of 200.

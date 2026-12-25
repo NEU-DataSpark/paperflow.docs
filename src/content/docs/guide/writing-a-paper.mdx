@@ -43,7 +43,7 @@ Every study numbers its objects from `001`, so a reference into a study always c
 
 ## The export index
 
-The index is a manifest of locations, not of content. It lists, in a fixed order, the paper, its sections (with the file and anchor of each section's text, and the blocks of a section with its own text), the products each section shows with their data files and hashes, the records of the cited sources, and the datasets, rules and verdicts for an appendix. Paths are relative to the paper's folder. Markers in the text are left as they are: the typesetting tool parses them and reads a cell's value from the product's data file or from `paperflow trace`. Output has no timestamps.
+The index is a manifest of locations, not of content. It lists, in a fixed order, the paper, its sections in the order of the outline (with the file and anchor of each section's text, and the blocks of a section with its own text), the products each section shows with their data files and hashes, the records of the cited sources, and the datasets, rules and verdicts for an appendix. Paths are relative to the paper's folder. Markers in the text are left as they are: the typesetting tool parses them and reads a cell's value from the product's data file or from `paperflow trace`. Output has no timestamps.
 
 `paper export` refuses to run while there are errors, a stale snapshot, a product that is not `ok`, or a review comment still pending.
 
