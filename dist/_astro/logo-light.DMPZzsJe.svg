@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 44 48" width="44" height="48"><!-- Paperflow mark: three stacked sheets fading from signal cyan (data, rules) to paper (the paper), with a cyan fold. -->
+  <defs><mask id="la" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><rect x="16" y="14" width="28" height="36" rx="4" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="round"/><path d="M24 20h20l8 8v28H24z" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="round"/></mask><mask id="lb" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M24 20h20l8 8v28H24z" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="round"/></mask></defs>
+  <g mask="url(#la)"><rect x="8" y="8" width="28" height="36" rx="4" fill="#0e7490"/></g>
+  <g mask="url(#lb)"><rect x="16" y="14" width="28" height="36" rx="4" fill="#1f4467"/></g>
+  <path d="M24 20h20l8 8v28H24z" fill="#1a1740"/>
+  <path d="M44 20v8h8z" fill="#0e7490"/>
+</svg>
